@@ -29,8 +29,8 @@ v6/guide/component-playground/index.html
 1 issue in 1 file · 318 pages · 10845 internal links checked · 482 external not checked · 24 ms
 ```
 
-[Website and getting started](https://sebastian-software.github.io/ferrolink/) ·
-[Node.js and Vite reference](https://sebastian-software.github.io/ferrolink/reference/node/)
+[Website and getting started](https://ferrolink.dev/) ·
+[Node.js and Vite reference](https://ferrolink.dev/reference/node/)
 
 ## What it checks
 
