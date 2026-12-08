@@ -5,7 +5,7 @@
 <!-- mdtheme:badges:start -->
 [![CI](https://github.com/sebastian-software/ferrolink/actions/workflows/ci.yml/badge.svg)](https://github.com/sebastian-software/ferrolink/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![MSRV](https://img.shields.io/badge/rust-1.96%2B-orange.svg)](Cargo.toml)
+[![MSRV](https://img.shields.io/badge/rust-1.98%2B-orange.svg)](Cargo.toml)
 <!-- mdtheme:badges:end -->
 
 ferrolink reads the output directory of a static site build and checks that
