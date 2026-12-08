@@ -217,7 +217,7 @@ dependencies = [
 
 [[package]]
 name = "ferrolink"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "clap",
  "ferralk",
@@ -236,7 +236,7 @@ dependencies = [
 
 [[package]]
 name = "ferrolink-node"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "ferrolink",
  "napi",

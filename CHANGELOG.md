@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.4](https://github.com/sebastian-software/ferrolink/compare/ferrolink-v0.2.3...ferrolink-v0.2.4) (2026-12-08)
+
+
+### Features
+
+* audit Open Graph, robots syntax, and incoming links ([ee740ec](https://github.com/sebastian-software/ferrolink/commit/ee740ec2a27b921b52698aa2a8f4b6742b7fba5a))
+
+
+### Bug Fixes
+
+* use Ferralk 1.4 and require Rust 1.98 ([#48](https://github.com/sebastian-software/ferrolink/issues/48)) ([5c6d3f1](https://github.com/sebastian-software/ferrolink/commit/5c6d3f1322c3346cab969888537745a8c9c3dc75))
+
 ## [0.2.3](https://github.com/sebastian-software/ferrolink/compare/ferrolink-v0.2.2...ferrolink-v0.2.3) (2026-11-19)
 
 
