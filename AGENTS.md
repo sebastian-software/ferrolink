@@ -25,6 +25,15 @@ wraps the same library for Node.js and Vite. Project language is US English.
   `scripts/initial-publish.sh` set that up once per package. A new napi
   target needs that script run again before the next release.
 
+## Releases
+
+When Release Please creates a GitHub release, `publish.yml` dispatches
+automatically on the exact `ferrolink-v*` tag. The workflow verifies that
+the dispatch input matches its ref, the commit is reachable from `main`,
+and the GitHub release is published. The registry jobs run in the
+tag-restricted `npm-release` environment. To retry dispatch, select the
+same tag as the workflow ref and enter it in the `tag` input.
+
 ## Checks
 
 ```bash
