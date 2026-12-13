@@ -30,7 +30,8 @@ wraps the same library for Node.js and Vite. Project language is US English.
 When Release Please creates a GitHub release, `publish.yml` dispatches
 automatically on the exact `ferrolink-v*` tag. The workflow verifies that
 the dispatch input matches its ref, the commit is reachable from `main`,
-and the GitHub release is published. The registry jobs run in the
+and the GitHub release is published. The Rust workspace and npm package
+versions must match the tag. The registry jobs run in the
 tag-restricted `npm-release` environment. To retry dispatch, select the
 same tag as the workflow ref and enter it in the `tag` input.
 
