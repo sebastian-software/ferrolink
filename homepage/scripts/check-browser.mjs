@@ -94,9 +94,20 @@ try {
 async function verifyHomepage(page, origin) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(new URL("/", origin).href, { waitUntil: "load" });
+  const shots = page.locator("img.mono-photograph");
+  assert.equal(await shots.count(), 6);
+  assert.equal(
+    await shots.evaluateAll((images) => new Set(images.map((image) => image.src)).size),
+    6,
+  );
+  await page.locator(".mono-enlarge").first().click();
+  await page.locator("dialog[open]").waitFor();
+  await page.keyboard.press("Escape");
   await verifyExample(page);
+  await verifyRepairs(page);
   await verifyPaths(page);
   await verifyVersions(page);
+  await verifyDetails(page);
   await verifyChart(page);
   await verifyHomepageMenu(page, origin);
 }
@@ -119,6 +130,31 @@ async function verifyExample(page) {
   assert.match(await example.textContent(), /id="install"/);
   await example.locator("summary").click();
 }
+async function verifyRepairs(page) {
+  const example = page.locator("#example");
+  const fixes = example.getByRole("checkbox");
+  assert.equal(await fixes.count(), 3);
+  // Toggle one control at a time through all eight combinations.
+  for (const index of [0, 1, 0, 2, 0, 1, 0, 2]) {
+    await fixes.nth(index).click();
+    const remaining = await fixes.evaluateAll((inputs) =>
+      inputs.flatMap((input, i) => (input.checked ? [] : [i + 3])),
+    );
+    const marked = await example
+      .locator(".mono-source-lines")
+      .first()
+      .locator("li")
+      .evaluateAll((lines) =>
+        lines.flatMap((line, i) => (line.dataset.marked !== undefined ? [i + 1] : [])),
+      );
+    assert.deepEqual(marked, remaining);
+    const report = await example.locator(".fl-where").allTextContents();
+    assert.deepEqual(
+      report.map((text) => Number(text.split(" ")[1])),
+      remaining,
+    );
+  }
+}
 async function verifyPaths(page) {
   const paths = page.locator("#paths");
   await paths.getByText("Eight links, five found", { exact: true }).waitFor();
@@ -138,6 +174,23 @@ async function verifyVersions(page) {
   await versions.getByText("One issue found", { exact: true }).waitFor();
   assert.doesNotMatch(await versions.locator(".mono-facing").first().textContent(), /\/v0\//);
 }
+async function verifyDetails(page) {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const id of ["versions", "audit"]) {
+      const section = page.locator(`#${id}`);
+      await section.locator("summary").click();
+      await section.locator(id === "audit" ? "table" : ".mono-file-tree").waitFor();
+      assert(
+        await page.evaluate(
+          () => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth,
+        ),
+      );
+      await section.locator("summary").click();
+    }
+  }
+}
+
 async function verifyChart(page) {
   const chart = page.locator("#scanner");
   await chart.getByRole("button", { name: "The whole check, all cores", exact: true }).click();

@@ -1,14 +1,9 @@
 import { ArdoLink as Link } from "ardo/runtime";
-import {
-  MonoCredit,
-  MonoPassage,
-  MonoSection,
-  MonoTerms,
-  MonoWide,
-} from "ferramenta-family/monografie";
+import { MonoChapter, MonoCredit, MonoTerms, MonoWide } from "ferramenta-family/monografie";
+import { scan } from "ferramenta-family/photography/ferrolink";
 
 import { license, nodeVersions, version } from "../data/site.json";
-import { ardo, engine, ferrolink, lowerFirst, registryNote, samples } from "./home-data";
+import { ardo, lowerFirst, samples } from "./home-data";
 import { ParserComparison } from "./parser-comparison";
 
 /* The homepage's engine chapters: how pages are read, and where Ferrolink fits. */
@@ -20,8 +15,6 @@ const measuredOn = new Date(`${measured.date}T00:00:00Z`).toLocaleDateString("en
   day: "numeric",
   timeZone: "UTC",
 });
-const ferralk = engine("ferralk");
-const ferroni = engine("ferroni");
 
 /** The tokenizers that finished the whole check ahead of Ferroni, if any. */
 const aheadOnAllCores = (tasks.find((task) => task.id === "check")?.rows ?? [])
@@ -52,74 +45,49 @@ function Conditions() {
   );
 }
 
-/** What a link checker needs from a page, and how the scanner was chosen. */
-function ScannerReading() {
-  const note = registryNote("Small engines, one useful check");
-  return (
-    <>
-      <MonoPassage note={{ term: note.title, children: note.body }}>
-        <p>
-          A browser turns HTML into a tree of elements before it shows anything, and a full HTML
-          parser does the same work. A link checker needs a small part of it: the attributes that
-          hold addresses, every <code>id</code>, and the first <code>{"<base>"}</code>. Ferrolink
-          finds the files of the build with Ferralk, {lowerFirst(ferralk.what)}, and reads the pages
-          in parallel with Ferroni, {lowerFirst(ferroni.what)}. One expression finds comments and
-          start tags, a second splits the attributes of the tags that matter.
-        </p>
-      </MonoPassage>
-      <MonoPassage
-        note={{
-          side: "right",
-          term: "Tokenizer",
-          children:
-            "The first stage of an HTML parser. It cuts the text into tags, attributes and text, following the rules a browser uses.",
-        }}
-      >
-        <p>
-          That choice was measured against three HTML tokenizers on the same pages. On one thread,
-          the regular expressions read them fastest. On all cores the whole check also spends its
-          time finding files and checking references, and the gap closes
-          {aheadOnAllCores.length > 0 ? (
-            <>
-              : {aheadOnAllCores.join(" and ")} finished slightly ahead. Ferroni stayed, because it
-              is the engine the family builds, so every check Ferrolink runs also tests it.
-            </>
-          ) : (
-            "."
-          )}
-        </p>
-      </MonoPassage>
-    </>
-  );
-}
-
 export function Scanner() {
   return (
-    <MonoSection
+    <MonoChapter
       id="scanner"
-      title="Two regular expressions read every page."
-      standfirst="Ferrolink needs three things from a page: the addresses it points at, the anchors it offers and its base address. It never builds the page the way a browser does."
+      label="06 / Inside the scanner"
+      title="Two expressions read the page."
+      tone="graphite"
+      photo={{ ...scan, position: "right" }}
+      lead={
+        <>
+          <p>
+            Ferralk finds the files. Ferroni scans the HTML in parallel. One expression finds
+            comments and start tags. The second extracts attributes such as <code>href</code> and{" "}
+            <code>id</code> from the tags that matter.
+          </p>
+          <p>
+            The scanner finished first on one thread. Across all cores, file discovery and checking
+            also take time.{" "}
+            {aheadOnAllCores.length > 0 && (
+              <>In that run, {aheadOnAllCores.join(" and ")} finished slightly ahead.</>
+            )}
+          </p>
+        </>
+      }
     >
-      <ScannerReading />
       <MonoWide>
         <ParserComparison
           after={
             <p>
               The full comparison also covers broken markup, how the patterns were tuned and three
               fixes to Ferroni that came out of it.{" "}
-              <Link to="/evidence/parsers/">Every table, its method and its limits</Link>
+              <Link to="/evidence/parsers/">Every table, its method and its limits&nbsp;→</Link>
             </p>
           }
           conditions={<Conditions />}
         />
       </MonoWide>
       <p>
-        The price is known and small for generated pages. On markup with an unclosed quote, the
-        expressions pick up at the next tag where a browser would not, and they decode only the
-        character references that occur in addresses. On both builds of the Ardo documentation that
-        were measured, every scanner reported the same issues.
+        On markup with an unclosed quote, the expressions pick up at the next tag where a browser
+        would not, and they decode only the character references that occur in addresses. On both
+        builds of the Ardo documentation that were measured, every scanner reported the same issues.
       </p>
-    </MonoSection>
+    </MonoChapter>
   );
 }
 
@@ -168,27 +136,26 @@ const FIT_TERMS = [
 ];
 
 export function Fit() {
-  const note = registryNote("A release check became a tool");
   return (
-    <MonoSection id="fit" title="A build check, not a crawler.">
-      <p>
-        Ferrolink is {lowerFirst(ferrolink.what)}. It {lowerFirst(ferrolink.does)} It reads what
-        your build wrote and leaves the internet alone: links to other hosts are counted, never
-        fetched.
-      </p>
+    <MonoChapter
+      id="fit"
+      label="07 / Integration"
+      title="Check once the files are on disk."
+      lead={
+        <>
+          Add Ferrolink after your generator finishes, or make it part of your Vite build. This site
+          runs the same check on every build.
+        </>
+      }
+    >
       <MonoWide>
         <MonoTerms prose columns={2} items={FIT_TERMS} />
       </MonoWide>
-      <MonoPassage note={{ term: note.title, children: note.body }}>
-        <p>
-          The JavaScript API and the Vite plugin are the supported contract; the Rust library serves
-          the command line and the npm package and can change in any minor release. This website is
-          checked by Ferrolink on every build.
-        </p>
-      </MonoPassage>
       <MonoCredit>
-        <Link to="/reference/node/#api-stability">The stability policy</Link>
+        The JavaScript API and Vite plugin are stable interfaces. The Rust library can change in a
+        minor release.{" "}
+        <Link to="/reference/node/#api-stability">Read the stability policy&nbsp;→</Link>
       </MonoCredit>
-    </MonoSection>
+    </MonoChapter>
   );
 }

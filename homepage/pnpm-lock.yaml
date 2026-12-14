@@ -170,8 +170,8 @@ importers:
         specifier: ^6.6.0
         version: 6.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@9.4.0)(typescript@6.0.3)
       ferramenta-family:
-        specifier: 3.0.0
-        version: 3.0.0(ardo@6.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@9.4.0)(typescript@6.0.3))(react@19.3.1)
+        specifier: github:sebastian-software/ferramenta#86224f06e391dc373aac693fd9f66afb48e01867&path:/packages/family
+        version: https://codeload.github.com/sebastian-software/ferramenta/tar.gz/86224f06e391dc373aac693fd9f66afb48e01867#path:/packages/family(ardo@6.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@9.4.0)(typescript@6.0.3))(react@19.3.1)
     devDependencies:
       axe-core:
         specifier: 4.13.0
@@ -183,8 +183,8 @@ importers:
         specifier: ^0.5.2
         version: 0.5.2(@types/estree@1.0.10)(@typescript-eslint/eslint-plugin@8.72.1(@typescript-eslint/parser@8.72.1(eslint@10.14.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.14.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(@typescript-eslint/utils@8.72.1(eslint@10.14.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(eslint@10.14.0(jiti@2.7.0)(supports-color@9.4.0))(oxlint@1.90.0)(supports-color@9.4.0)(typescript@6.0.3)
       ferrolink:
-        specifier: 0.2.2
-        version: 0.2.2(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: 0.2.4
+        version: 0.2.4(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       jiti:
         specifier: ^2.7.0
         version: 2.7.0
@@ -895,54 +895,54 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ferrolink/darwin-arm64@0.2.2':
-    resolution: {integrity: sha512-prKzB/z2FTxblbJBuxwJykJE+TB+rPNHeBru/TkFZYzkVl+0cwZQssU90k9uNaBbRkGOVlEg26N3LPf+N4aExA==}
+  '@ferrolink/darwin-arm64@0.2.4':
+    resolution: {integrity: sha512-DuUGuWF06iCjFcMUelZxsN+GMrpc2uE4IfKk1qu94NpRJvppPpdVH/W3Su4Lt3zKaqB+CdLbj8UwqoP0vLqcpw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [darwin]
 
-  '@ferrolink/darwin-x64@0.2.2':
-    resolution: {integrity: sha512-DJ0v/I0gnNLnOp9LUbpJHuHOTAupqAvk8N5CvD8xIdqNn7fXxqpQMeOSapgRZjVkqLmpd+Rysq6e36WrV5XKEA==}
+  '@ferrolink/darwin-x64@0.2.4':
+    resolution: {integrity: sha512-WAVnCqai5pqzu0uWQmGFoYL47ufiNfLS0OQR2dxxr9VlNP+tLKG0kryp/nYTBGmFDNfPJfDyx3cI+PGB7hf1xQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [darwin]
 
-  '@ferrolink/linux-arm64-gnu@0.2.2':
-    resolution: {integrity: sha512-UmaeXQPPkzgU2nIY5sm3he0wY+4adybppt4SXfIxnDXwd85OApOKV3/dk75rLEa7VoK/O1W6jd/qvRZ1u0XUZg==}
+  '@ferrolink/linux-arm64-gnu@0.2.4':
+    resolution: {integrity: sha512-SXll+8ldCWnf3HG5cEPl8BDaes+PUcsATQ3QH895LBF3431ZJkX4GsIe/fz4/t0OuGi1QQU6epIMG2ggy99/2w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@ferrolink/linux-arm64-musl@0.2.2':
-    resolution: {integrity: sha512-B2G96um+5RyoJoplrMpOb47KSoJyPrYOip2zy16KMf2roqnzwAXYfMX9B7Vo4FreZyc0SVhnSugsgzAQvaBOLw==}
+  '@ferrolink/linux-arm64-musl@0.2.4':
+    resolution: {integrity: sha512-l4iFC4rsuKRq/YiAyTkw66S58tOCEoJX9mnUSNMcydpdA8SmXo0SoX7onTGrTn7fY/AFpGKcydASZj7PPSIAxw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@ferrolink/linux-x64-gnu@0.2.2':
-    resolution: {integrity: sha512-BszIuNbJqmSNLCzTeNPs0Tbl4W5OU95xcPp0VdB7M7D1UnjbKe3ceW4+DilOOH9heM8jzpKN0FYmH/Bq5YZH+g==}
+  '@ferrolink/linux-x64-gnu@0.2.4':
+    resolution: {integrity: sha512-QIUiPq3ahPGNhwxDjAYTRJJ6XtE6UdgHkBgjgg6klQsgq7GbktePxz+otQcxHg4sGV+GPPzGI/TsvXo2ksvy2w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@ferrolink/linux-x64-musl@0.2.2':
-    resolution: {integrity: sha512-+6Sn0N6TFbV7pJAzSSa80mzCLV3sgNBx+JODjgx6rvWGqcUXGDxvz95LRRe7RIK0kGIHAJJRbY6wocAzY7GV2A==}
+  '@ferrolink/linux-x64-musl@0.2.4':
+    resolution: {integrity: sha512-oiB0KWZQAvG/sMGXnixPKgKfMvCDt8iiS5GECSEGNaF+cIVY2OXD5ky58gdLgzEjJ4FtgPPT+7mirqMkX2O03w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@ferrolink/win32-arm64-msvc@0.2.2':
-    resolution: {integrity: sha512-QI0Lrgev3fN5gXYlxsgCArTZzMDytSmhS5VTpGNAzhlVWzh//AaeZCUx6Rtngc9fjuJfqK4jwhrNQ6kEj0QgWQ==}
+  '@ferrolink/win32-arm64-msvc@0.2.4':
+    resolution: {integrity: sha512-vGrVM2UPlhJdxE/jpsq7TEjI3Ju699+Bj8tMLUjl756GFqv9cGpT3wO8/T0Biozp6knfg9cc5+NiLTGeJmNS7A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [win32]
 
-  '@ferrolink/win32-x64-msvc@0.2.2':
-    resolution: {integrity: sha512-gt/u0aQ8xOvudWYPhQWrXpdbXxpFTcW1bMtqalYCvmEZ4NgeOeKEmE2pHQEG66Eg+OESH7bRb/LeWYM0F/p7vg==}
+  '@ferrolink/win32-x64-msvc@0.2.4':
+    resolution: {integrity: sha512-u3R9/UMZ8+3U5fvCNxaoD/YkfSqvNAM82ZyP0gsJT0uj44TmoV/KuVMUQYI3gxaHU6xkOfELP70d0qnaZLiUFQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
@@ -2880,15 +2880,16 @@ packages:
       picomatch:
         optional: true
 
-  ferramenta-family@3.0.0:
-    resolution: {integrity: sha512-NjDHQLrBFORAXR+cBsYMFZ/oqdBvimgeTrTJBK8rQoUM1FhJLiUwwFhrOJOpt5W9SjKYh41eivG4h/yxpR7Jjw==}
+  ferramenta-family@https://codeload.github.com/sebastian-software/ferramenta/tar.gz/86224f06e391dc373aac693fd9f66afb48e01867#path:/packages/family:
+    resolution: {gitHosted: true, integrity: sha512-FExCXB7ON5kWD+XnEPjozdwJ+lDKTsztKZvMLaTGZFMf/qDYl9teaiHpTTj7WeetGWXOTefawckLNqD2PtIhFg==, path: /packages/family, tarball: https://codeload.github.com/sebastian-software/ferramenta/tar.gz/86224f06e391dc373aac693fd9f66afb48e01867}
+    version: 3.0.0
     engines: {node: '>=22.22.0'}
     peerDependencies:
       ardo: ^6.4.1
       react: '>=19.0.0 <20.0.0'
 
-  ferrolink@0.2.2:
-    resolution: {integrity: sha512-uu1x32qA72oLh99MkgEeaxetyWyvosW9/9UOEYQLUC13fZst9sOiqNIRtKY60LENvCYgLr51jBuOXoDpmyCl3Q==}
+  ferrolink@0.2.4:
+    resolution: {integrity: sha512-GCc8BOvoIB/4QmhZFJwzWVboZSMVUxFMSPwFqm/eRqyZseLrUQezzEwFM0AD+POt76UT2MpKwvtVAQSNtF2+8g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^7.0.0 || ^8.0.0
@@ -5088,28 +5089,28 @@ snapshots:
   '@ferriki/win32-x64-msvc@1.3.0':
     optional: true
 
-  '@ferrolink/darwin-arm64@0.2.2':
+  '@ferrolink/darwin-arm64@0.2.4':
     optional: true
 
-  '@ferrolink/darwin-x64@0.2.2':
+  '@ferrolink/darwin-x64@0.2.4':
     optional: true
 
-  '@ferrolink/linux-arm64-gnu@0.2.2':
+  '@ferrolink/linux-arm64-gnu@0.2.4':
     optional: true
 
-  '@ferrolink/linux-arm64-musl@0.2.2':
+  '@ferrolink/linux-arm64-musl@0.2.4':
     optional: true
 
-  '@ferrolink/linux-x64-gnu@0.2.2':
+  '@ferrolink/linux-x64-gnu@0.2.4':
     optional: true
 
-  '@ferrolink/linux-x64-musl@0.2.2':
+  '@ferrolink/linux-x64-musl@0.2.4':
     optional: true
 
-  '@ferrolink/win32-arm64-msvc@0.2.2':
+  '@ferrolink/win32-arm64-msvc@0.2.4':
     optional: true
 
-  '@ferrolink/win32-x64-msvc@0.2.2':
+  '@ferrolink/win32-x64-msvc@0.2.4':
     optional: true
 
   '@floating-ui/core@1.8.0':
@@ -5997,7 +5998,7 @@ snapshots:
       '@vanilla-extract/recipes': 0.5.7(@vanilla-extract/css@1.21.3)
       '@vanilla-extract/vite-plugin': 5.2.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@9.4.0)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(yaml@2.9.1)
       '@vitejs/plugin-react': 6.2.1(oxc-transform-react@0.156.0)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      ferrolink: 0.2.2(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      ferrolink: 0.2.4(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       ferromark: 4.0.0
       minisearch: 7.2.0
       oxc-transform-react: 0.156.0
@@ -7057,21 +7058,21 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
-  ferramenta-family@3.0.0(ardo@6.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@9.4.0)(typescript@6.0.3))(react@19.3.1):
+  ferramenta-family@https://codeload.github.com/sebastian-software/ferramenta/tar.gz/86224f06e391dc373aac693fd9f66afb48e01867#path:/packages/family(ardo@6.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@9.4.0)(typescript@6.0.3))(react@19.3.1):
     dependencies:
       ardo: 6.6.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(supports-color@9.4.0)(typescript@6.0.3)
       react: 19.3.1
 
-  ferrolink@0.2.2(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  ferrolink@0.2.4(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     optionalDependencies:
-      '@ferrolink/darwin-arm64': 0.2.2
-      '@ferrolink/darwin-x64': 0.2.2
-      '@ferrolink/linux-arm64-gnu': 0.2.2
-      '@ferrolink/linux-arm64-musl': 0.2.2
-      '@ferrolink/linux-x64-gnu': 0.2.2
-      '@ferrolink/linux-x64-musl': 0.2.2
-      '@ferrolink/win32-arm64-msvc': 0.2.2
-      '@ferrolink/win32-x64-msvc': 0.2.2
+      '@ferrolink/darwin-arm64': 0.2.4
+      '@ferrolink/darwin-x64': 0.2.4
+      '@ferrolink/linux-arm64-gnu': 0.2.4
+      '@ferrolink/linux-arm64-musl': 0.2.4
+      '@ferrolink/linux-x64-gnu': 0.2.4
+      '@ferrolink/linux-x64-musl': 0.2.4
+      '@ferrolink/win32-arm64-msvc': 0.2.4
+      '@ferrolink/win32-x64-msvc': 0.2.4
       vite: 8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   ferromark-darwin-arm64@4.0.0:

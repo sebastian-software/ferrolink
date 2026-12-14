@@ -89,12 +89,25 @@ console.log(
 
 /** The homepage reads on the Monografie page and keeps its published anchors. */
 function verifyHomepage(html) {
+  assert(
+    html.includes('class="mono-source-lines"') && html.includes('data-marked="true"'),
+    "Missing highlighted findings",
+  );
   assert(html.includes('class="mono fl-home"'), "The homepage should use the Monografie page.");
-  for (const id of ["overview", "example", "paths", "versions", "scanner", "fit", "start"]) {
+  for (const id of [
+    "overview",
+    "example",
+    "paths",
+    "versions",
+    "audit",
+    "scanner",
+    "fit",
+    "start",
+  ]) {
     assert(html.includes(`id="${id}"`), `Preserve the published homepage anchor #${id}.`);
   }
   assert(
-    html.includes('data-product="ferrolink"'),
+    html.includes('data-product="ferrolink"') && html.includes('data-placement="opening"'),
     "The homepage opening should show Ferrolink's own instrument.",
   );
 }

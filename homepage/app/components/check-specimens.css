@@ -14,44 +14,31 @@
   flex-wrap: wrap;
   max-width: 100%;
 }
-.fl-single.mono-facing {
-  grid-template-columns: minmax(0, 1fr);
-}
-.fl-single.mono-facing::before {
-  display: none;
-}
-.fl-facing .mono-sheet,
-.fl-single .mono-sheet {
+.fl-facing .mono-sheet {
   min-width: 0;
 }
-
-/* Code and files, numbered line by line; wrapped lines hang under the first. */
-.fl-lines {
-  list-style: none;
-  counter-reset: fl-line;
+.fl-repairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font: 500 14px/1.5 var(--mono-sans);
+}
+.fl-repairs label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.fl-repairs input {
+  width: 18px;
+  height: 18px;
   margin: 0;
-  padding: 0;
-  font: 400 13px/1.6 var(--mono-mono);
-  color: var(--mono-ink);
+  accent-color: var(--mono-oxide);
 }
-.fl-lines li {
-  counter-increment: fl-line;
-  display: grid;
-  grid-template-columns: 2.5ch minmax(0, 1fr);
-  gap: 12px;
-  min-height: 1.6em;
-}
-.fl-lines li::before {
-  content: counter(fl-line);
-  text-align: right;
-  color: var(--mono-ink-3);
-  user-select: none;
-}
-.fl-lines code {
-  font: inherit;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  text-indent: -4ch;
+.fl-repairs input:focus-visible {
+  outline: 2px solid var(--mono-ink);
+  outline-offset: 3px;
 }
 
 /* A check's issues, grouped by the file that holds them. */
