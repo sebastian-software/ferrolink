@@ -2,11 +2,14 @@ import { useState } from "ardo/react";
 import {
   MonoCaption,
   MonoFacing,
+  MonoFileTree,
   MonoSegmented,
   MonoSheet,
+  MonoSourceLines,
   MonoWide,
 } from "ferramenta-family/monografie";
 
+import code from "../data/highlighted.json";
 import { capitalized, kindLabel, renderedWith, samples, spelled } from "./home-data";
 import "./check-specimens.css";
 
@@ -14,24 +17,6 @@ import "./check-specimens.css";
    output of the published ferrolink package, from app/data/home-samples.json. */
 
 const { example, paths, versions } = samples;
-
-/** Numbered lines of code or of a file; a long line wraps under a hanging indent. */
-function Lines({ text }: { text: string }) {
-  const lines = text.endsWith("\n") ? text.slice(0, -1).split("\n") : text.split("\n");
-  return (
-    <ol className="fl-lines">
-      {lines.map((line, index) => {
-        // Indentation becomes padding, so a wrapped line never breaks after its spaces.
-        const indent = line.length - line.trimStart().length;
-        return (
-          <li key={`${String(index)}:${line}`}>
-            <code style={{ paddingLeft: `${String(indent + 4)}ch` }}>{line.trimStart()}</code>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 type Issue = (typeof example.states)[number]["issues"][number];
 
@@ -69,7 +54,40 @@ const count = (value: number, one: string, many: string) =>
 const issueLabel = (issues: number) =>
   issues === 0 ? "No issues found" : capitalized(`${count(issues, "issue", "issues")} found`);
 
-const EXAMPLE_LABELS: Record<string, string> = { before: "Before the fix", after: "After the fix" };
+const REPAIRS = ["Use #install", "Use logo.svg", "Include /docs/"];
+
+function RepairControls({
+  state,
+  onChange,
+}: {
+  state: ExampleState;
+  onChange: (id: string) => void;
+}) {
+  function toggle(index: number) {
+    const target = example.states.find((candidate) =>
+      candidate.repaired.every(
+        (value, i) => value === (i === index ? !state.repaired[i] : state.repaired[i]),
+      ),
+    );
+    if (target) onChange(target.id);
+  }
+  return (
+    <div className="fl-repairs" role="group" aria-label="Individual fixes">
+      {REPAIRS.map((label, index) => (
+        <label key={label}>
+          <input
+            type="checkbox"
+            checked={state.repaired[index]}
+            onChange={() => {
+              toggle(index);
+            }}
+          />
+          {label}
+        </label>
+      ))}
+    </div>
+  );
+}
 
 type ExampleState = (typeof example.states)[number];
 
@@ -95,9 +113,9 @@ function ExampleFiles() {
     <details className="fl-details">
       <summary>Show the other files of the build</summary>
       <MonoFacing className="fl-facing">
-        {example.files.map(({ path, text }) => (
+        {example.files.map(({ path }, index) => (
           <MonoSheet key={path} label="In the build" meta={path}>
-            <Lines text={text} />
+            <MonoSourceLines lines={code.files[index] ?? []} />
           </MonoSheet>
         ))}
       </MonoFacing>
@@ -108,7 +126,8 @@ function ExampleFiles() {
 /** One page with three small mistakes, before and after fixing them. */
 export function ExampleSpecimen() {
   const [id, setId] = useState("before");
-  const current = example.states.find((entry) => entry.id === id) ?? example.states[0];
+  const stateIndex = example.states.findIndex((entry) => entry.id === id);
+  const current = example.states[stateIndex];
   if (!current) throw new Error("The example sample has no builds.");
   return (
     <MonoWide>
@@ -116,16 +135,20 @@ export function ExampleSpecimen() {
         <MonoSegmented
           label="Build"
           value={current.id}
-          options={example.states.map((entry) => ({
-            value: entry.id,
-            label: EXAMPLE_LABELS[entry.id] ?? entry.id,
-          }))}
+          options={[
+            { value: "before", label: "Before the fix" },
+            { value: "after", label: "After the fix" },
+          ]}
           onChange={setId}
         />
+        <RepairControls state={current} onChange={setId} />
       </div>
       <MonoFacing className="fl-facing" aria-live="polite">
         <MonoSheet label="The page, as built" meta="index.html">
-          <Lines text={current.page} />
+          <MonoSourceLines
+            lines={code.pages[stateIndex] ?? []}
+            marked={current.issues.map((issue) => issue.line)}
+          />
         </MonoSheet>
         <ExampleResult state={current} />
       </MonoFacing>
@@ -150,7 +173,16 @@ export function PathsSpecimen() {
   const found = paths.links.filter(({ kind }) => kind === null).length;
   return (
     <MonoWide>
-      <MonoFacing className="fl-single">
+      <MonoFacing className="fl-facing">
+        <MonoSheet label="Files in the build" meta="/docs/">
+          <MonoFileTree
+            label="Deployment files"
+            files={paths.files.map((path) => ({
+              path,
+              status: path === "index.html" ? "Source" : "Target",
+            }))}
+          />
+        </MonoSheet>
         <MonoSheet
           label={capitalized(
             `${count(paths.links.length, "link", "links")}, ${spelled(found)} found`,
@@ -187,17 +219,6 @@ const VERSION_LABELS: Record<string, string> = {
   assume: "Accept the separate deployment",
 };
 
-type VersionOptions = { exclude?: string[]; assumePresent?: string[] };
-
-function callSource(options: VersionOptions) {
-  const lines = ["const report = await check({", '  root: "site",'];
-  for (const [name, globs] of Object.entries(options)) {
-    lines.push(`  ${name}: [${globs.map((glob) => JSON.stringify(glob)).join(", ")}],`);
-  }
-  lines.push("});");
-  return lines.join("\n");
-}
-
 /** A versioned site with an archive, checked three ways. */
 export function VersionsSpecimen() {
   const [id, setId] = useState("every");
@@ -218,7 +239,7 @@ export function VersionsSpecimen() {
       </div>
       <MonoFacing className="fl-facing" aria-live="polite">
         <MonoSheet label="The check, in Node.js" meta="check()">
-          <Lines text={callSource(current.options)} />
+          <MonoSourceLines lines={code.calls[versions.states.indexOf(current)] ?? []} />
         </MonoSheet>
         <MonoSheet label={issueLabel(current.summary.issues)} meta="report.issues">
           <Issues issues={current.issues} />
@@ -229,20 +250,55 @@ export function VersionsSpecimen() {
         temporary folder. Version 2 is current, version 1 is an archive with an old link, and
         version 0 is listed in <code>versions.json</code> but deployed somewhere else.
       </MonoCaption>
-      <details className="fl-details">
-        <summary>Show the build’s files, versions.json and _redirects</summary>
-        <MonoFacing className="fl-facing">
+      <VersionFiles current={current} />
+    </MonoWide>
+  );
+}
+
+function VersionFiles({ current }: { current: (typeof versions.states)[number] }) {
+  return (
+    <details className="fl-details">
+      <summary>Show the build’s files, versions.json and _redirects</summary>
+      <MonoFacing className="fl-facing">
+        <div>
+          {" "}
           <MonoSheet label="The build" meta={`${String(versions.files.length)} files`}>
-            <Lines text={versions.files.join("\n")} />
-          </MonoSheet>
-          <MonoSheet label="The version list" meta="versions.json">
-            <Lines text={versions.manifest} />
+            <MonoFileTree
+              label="Versioned files"
+              files={versions.files.map((path) => {
+                const hasIssue = current.issues.some((issue) => issue.source === path);
+                return {
+                  path,
+                  status: hasIssue
+                    ? "Issue"
+                    : path.startsWith("v1/") && current.id !== "every"
+                      ? "Excluded"
+                      : "In build",
+                };
+              })}
+            />
           </MonoSheet>
           <MonoSheet label="The host’s redirects" meta="_redirects">
-            <Lines text={versions.redirects} />
+            <MonoSourceLines
+              lines={versions.redirects
+                .trimEnd()
+                .split("\n")
+                .map((text) => ({ tokens: [{ text }] }))}
+              marked={current.issues
+                .filter((issue) => issue.source === "_redirects")
+                .map((issue) => issue.line)}
+            />
           </MonoSheet>
-        </MonoFacing>
-      </details>
-    </MonoWide>
+        </div>{" "}
+        <MonoSheet label="The version list" meta="versions.json">
+          <MonoSourceLines
+            lines={code.manifest}
+            marked={current.issues
+              .filter((issue) => issue.source === "versions.json")
+              .map((issue) => issue.line)}
+          />
+        </MonoSheet>
+      </MonoFacing>
+    </details>
   );
 }

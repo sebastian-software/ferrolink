@@ -74,7 +74,7 @@ const exampleFiles = {
   "assets/logo.svg":
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>\n',
 };
-const exampleStates = [
+const [broken, fixed] = [
   {
     id: "before",
     links: [
@@ -100,7 +100,12 @@ const example = {
   files: Object.entries(exampleFiles).map(([path, text]) => ({ path, text })),
   states: [],
 };
-for (const { id, links, expected } of exampleStates) {
+// Render each subset with the native checker. A set bit means the corresponding line is fixed.
+for (let mask = 0; mask < 2 ** broken.links.length; mask++) {
+  const repaired = broken.links.map((_, index) => Boolean(mask & (1 << index)));
+  const links = broken.links.map((link, index) => (repaired[index] ? fixed.links[index] : link));
+  const expected = broken.expected.filter((_, index) => !repaired[index]);
+  const id = mask === 0 ? broken.id : expected.length === 0 ? fixed.id : String(mask);
   const index = page("Example", [...links, external]);
   const result = await checkBuild(
     { ...exampleFiles, "index.html": index },
@@ -108,7 +113,7 @@ for (const { id, links, expected } of exampleStates) {
   );
   assert.deepEqual(kinds(result), expected, `The ${id} build reports other issues.`);
   assert.equal(result.summary.externalLinks, 1);
-  example.states.push({ id, page: index, ...result });
+  example.states.push({ id, repaired, page: index, ...result });
 }
 
 // 2. How URLs map onto the files a static host serves.

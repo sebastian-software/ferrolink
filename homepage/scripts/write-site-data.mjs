@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { posix } from "node:path";
 import { format } from "oxfmt";
 
+import { highlightedSamples } from "./highlight-samples.mjs";
 import { documents } from "./site-pages.mjs";
 
 const repository = new URL("../../", import.meta.url);
@@ -12,6 +13,7 @@ const destinations = new Map(documents.map(({ source, path }) => [source, `/${pa
 destinations.set("README.md", "/reference/cli/");
 const repoUrl = "https://github.com/sebastian-software/ferrolink";
 await mkdir(data, { recursive: true });
+await writeData("highlighted.json", await highlightedSamples());
 for (const section of ["guide", "reference", "evidence"]) {
   await rm(new URL(`${section}/`, routes), { recursive: true, force: true });
 }

@@ -21,22 +21,6 @@ if (!application?.runsOn?.includes("ferrolink")) {
 }
 export const ardo = application;
 
-/** A family member the registry says Ferrolink uses. */
-export function engine(name: string) {
-  const found = family.find((entry) => entry.name === name);
-  if (!found || !ferrolink.uses?.includes(name)) {
-    throw new Error(`The registry no longer says that Ferrolink uses ${name}.`);
-  }
-  return found;
-}
-
-/** A registry note by its title, for the margin. */
-export function registryNote(title: string) {
-  const note = ferrolink.editorial?.notes.find((entry) => entry.title === title);
-  if (!note) throw new Error(`The registry has no Ferrolink note "${title}".`);
-  return note;
-}
-
 /** The issue kinds as the command line and formatIssues() print them. */
 export const kindLabel = (kind: string) => kind.replaceAll("_", " ");
 

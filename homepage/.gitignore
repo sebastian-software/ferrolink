@@ -9,3 +9,4 @@ app/routes/guide/
 app/routes/reference/
 app/routes/evidence/
 app/routes/changelog.md
+app/data/highlighted.json

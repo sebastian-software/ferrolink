@@ -18,13 +18,13 @@
   },
   "dependencies": {
     "ardo": "^6.6.0",
-    "ferramenta-family": "3.0.0"
+    "ferramenta-family": "github:sebastian-software/ferramenta#86224f06e391dc373aac693fd9f66afb48e01867&path:/packages/family"
   },
   "devDependencies": {
     "axe-core": "4.13.0",
     "eslint": "^10.11.0",
     "eslint-config-setup": "^0.5.2",
-    "ferrolink": "0.2.2",
+    "ferrolink": "0.2.4",
     "jiti": "^2.7.0",
     "oxfmt": "^0.70.0",
     "oxlint": "^1.85.0",
