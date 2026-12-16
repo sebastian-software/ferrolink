@@ -21,7 +21,12 @@ for (const section of ["guide", "reference", "evidence"]) {
 for (const document of documents) {
   const source = await readFile(new URL(document.source, repository), "utf8");
   const body = source.startsWith("---\n") ? source.slice(source.indexOf("\n---\n") + 5) : source;
-  const content = rewriteLinks(body.replace(/^# .+\n/, ""), document.source);
+  const content = rewriteLinks(
+    body
+      .replace(/^# .+\n/, "")
+      .replaceAll(/^```console\n\$ ([^\n]+)\n/gm, "```bash\n$1\n```\n\n```text\n"),
+    document.source,
+  );
   const destination = new URL(`${document.path}.md`, routes);
   await mkdir(new URL(".", destination), { recursive: true });
   await writeFile(destination, `---\ntitle: ${JSON.stringify(document.title)}\n---\n${content}`);
