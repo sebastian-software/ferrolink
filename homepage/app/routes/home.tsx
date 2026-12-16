@@ -61,12 +61,12 @@ export default function HomePage() {
         instrumentLabel: opening.alt,
         kicker: `${ferrolink.what} · ${releaseLine} · Rust, Node.js and Vite`,
         title: displayName(ferrolink),
-        subtitle: "Catch broken links before they go live.",
+        subtitle: "Take readers straight to the right step.",
         pitch: (
           <>
-            You rename a heading. The page still opens, but the link to the installation steps now
-            lands at the top. Ferrolink checks the finished site on disk and points you to the line
-            that needs fixing. <a href="#example">Repair three links&nbsp;↓</a>
+            You’ve just reorganized the guide. Do the old installation links still land on the right
+            heading? Ferrolink checks anchors across your built HTML, offline, and points you to the
+            exact line to fix. <a href="#example">Repair three links&nbsp;↓</a>
           </>
         ),
       }}
