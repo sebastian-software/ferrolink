@@ -88,8 +88,7 @@ jobs:
     environment: npm-release
     permissions:
       contents: read
-      # crates.io Trusted Publishing exchanges this OIDC token for a
-      # short-lived registry token when no fallback token is supplied.
+      # crates.io exchanges the job's OIDC token for a short-lived registry token.
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -102,8 +101,6 @@ jobs:
       - uses: sebastian-software/project-infra/.github/actions/publish-crates@c97d8db475ce5abb7e7ab7b0ac22e249346b9fab # v0.3.0
         with:
           crates: ferrolink
-          # Keep the existing fallback until this crate's Trusted Publishing is confirmed.
-          token: ${{ secrets.CARGO_REGISTRY_TOKEN }}
 
   native-matrix:
     name: napi platform matrix
