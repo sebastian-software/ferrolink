@@ -1,12 +1,13 @@
 import { ArdoLink as Link } from "ardo/runtime";
 import {
+  MonoAside,
+  MonoAsides,
   MonoCard,
   MonoChapter,
   MonoCredit,
   MonoDisclosure,
   MonoSourceLines,
   MonoTable,
-  MonoTerms,
   MonoWide,
 } from "ferramenta-family/monografie";
 import {
@@ -28,36 +29,12 @@ const { paths, versions } = samples;
 /** The one issue left once both rules for old versions are in place. */
 const kept = versions.states.at(-1)?.issues[0];
 
-const WHAT_IT_READS = [
-  {
-    term: "Links and assets",
-    description:
-      "Every address a page points at: links, images and responsive images, scripts, stylesheets, video posters, embedded frames and the preview image a social network shows.",
-  },
-  {
-    term: "Anchors",
-    description:
-      "The part after the #. It must name an element on the target page, so a link lands on the section it promises.",
-  },
-  {
-    term: "The site’s path",
-    description:
-      "On a site served under a folder such as /docs/, a link that forgets the folder works on your laptop and fails online.",
-  },
-  {
-    term: "Deployment files",
-    description:
-      "Ardo’s versions.json and the redirect rules in _redirects and vercel.json, whose destinations are links too.",
-  },
-];
-
 export function Example() {
   return (
     <MonoChapter
       id="example"
-      label="01 / Repair a page"
+      label="Repair a page"
       title="Three small mistakes. One failed check."
-      tone="sheet"
       photo={{ ...repair, position: "right" }}
       lead={
         <>
@@ -80,11 +57,51 @@ export function Example() {
   );
 }
 
+/** The four kinds of reference the check follows. */
+function WhatItReads() {
+  return (
+    <MonoAsides>
+      <MonoAside
+        label="Links and assets"
+        links={
+          <Link to="/reference/cli/#what-it-checks">
+            Every element and attribute it reads&nbsp;→
+          </Link>
+        }
+      >
+        <p>
+          Every address a page points at: links, images and responsive images, scripts, stylesheets,
+          video posters, embedded frames and the preview image a social network shows.
+        </p>
+      </MonoAside>
+      <MonoAside label="Anchors">
+        <p>
+          The part after the #. It must name an element on the target page, so a link lands on the
+          section it promises.
+        </p>
+      </MonoAside>
+      <MonoAside label="The site’s path">
+        <p>
+          On a site served under a folder such as <code>/docs/</code>, a link that forgets the
+          folder works on your laptop and fails online.
+        </p>
+      </MonoAside>
+      <MonoAside label="Deployment files">
+        <p>
+          Ardo’s <code>versions.json</code> and the redirect rules in <code>_redirects</code> and{" "}
+          <code>vercel.json</code>, whose destinations are links too.
+        </p>
+      </MonoAside>
+    </MonoAsides>
+  );
+}
+
 export function Explainer() {
   return (
     <MonoChapter
       id="overview"
-      label="02 / What gets checked"
+      label="What gets checked"
+      bridge="The page above is the HTML a build wrote, and that is what Ferrolink reads."
       title="Follow the links your build actually wrote."
       lead={
         <>
@@ -94,12 +111,7 @@ export function Explainer() {
         </>
       }
     >
-      <MonoWide>
-        <MonoTerms prose columns={2} items={WHAT_IT_READS} />
-      </MonoWide>
-      <MonoCredit>
-        <Link to="/reference/cli/#what-it-checks">Every element and attribute it reads&nbsp;→</Link>
-      </MonoCredit>
+      <WhatItReads />
     </MonoChapter>
   );
 }
@@ -108,9 +120,9 @@ export function Paths() {
   return (
     <MonoChapter
       id="paths"
-      label="03 / URL resolution"
+      label="URL resolution"
+      bridge="Before a link can be checked, it has to lead to a file."
       title="Where does /guide lead?"
-      tone="sheet"
       photo={{ ...panel, position: "left" }}
       lead={
         <>
@@ -139,7 +151,8 @@ export function Versions() {
   return (
     <MonoChapter
       id="versions"
-      label="04 / Deployment rules"
+      label="Deployment rules"
+      bridge="Not every path belongs to the build you are about to release."
       title="Keep the archive. Check the release."
       photo={{ ...cards, position: "right" }}
       lead={
@@ -217,9 +230,9 @@ export function SearchAudit() {
   return (
     <MonoChapter
       id="audit"
-      label="05 / Search visibility"
+      label="Search visibility"
+      bridge="A page that every link reaches can still ask search engines to leave it out."
       title="Should this page be indexed?"
-      tone="sheet"
       photo={{ ...audit, position: "left" }}
       lead={
         <>

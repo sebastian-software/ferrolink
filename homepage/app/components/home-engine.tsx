@@ -49,7 +49,8 @@ export function Scanner() {
   return (
     <MonoChapter
       id="scanner"
-      label="06 / Inside the scanner"
+      label="Inside the scanner"
+      bridge="Before any link is checked, every page has to be read."
       title="Two expressions read the page."
       tone="graphite"
       photo={{ ...scan, position: "right" }}
@@ -139,8 +140,10 @@ export function Fit() {
   return (
     <MonoChapter
       id="fit"
-      label="07 / Integration"
+      label="Integration"
+      bridge="The same engine runs on the command line, in Node.js and in Vite."
       title="Check once the files are on disk."
+      align="end"
       lead={
         <>
           Add Ferrolink after your generator finishes, or make it part of your Vite build. This site

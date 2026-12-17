@@ -24,7 +24,8 @@ export const handle = { layout: "bare" };
 
 const releaseLine = version.split(".").slice(0, 2).join(".");
 const install = {
-  label: "08 / Installation",
+  label: "Installation",
+  bridge: "This site already runs the check on every build. Now add it to yours.",
   title: <span id="start">Check the next build.</span>,
   lead: (
     <>
