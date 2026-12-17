@@ -57,13 +57,15 @@ export function Scanner() {
       lead={
         <>
           <p>
-            Ferralk finds the files. Ferroni scans the HTML in parallel. One expression finds
-            comments and start tags. The second extracts attributes such as <code>href</code> and{" "}
-            <code>id</code> from the tags that matter.
+            A link checker needs only part of each page: the tags that carry addresses and the IDs
+            that anchors land on. A complete HTML tokenizer reads everything else as well.
           </p>
           <p>
-            The scanner finished first on one thread. Across all cores, file discovery and checking
-            also take time.{" "}
+            Ferrolink reads less. Ferralk finds the files, and Ferroni scans the pages in parallel
+            with two regular expressions. One finds comments and start tags, the second extracts
+            attributes such as <code>href</code> and <code>id</code> from the tags that matter. On
+            one thread, this scanner finished ahead of all three tokenizers below. Across all cores,
+            finding files and checking references take time too.{" "}
             {aheadOnAllCores.length > 0 && (
               <>In that run, {aheadOnAllCores.join(" and ")} finished slightly ahead.</>
             )}
@@ -114,14 +116,21 @@ const FIT_TERMS = [
   },
   {
     term: "In a Vite build",
-    description:
-      "The plugin checks the finished client output once the build is complete and fails the build when it finds issues, or only warns if you ask.",
+    description: (
+      <>
+        The plugin checks the finished client output once the build is complete and fails the build
+        when it finds issues, or only warns if you ask. Its base path follows Vite’s{" "}
+        <code>base</code>, and pages that frameworks render in <code>buildApp</code> are checked
+        after they are written.
+      </>
+    ),
   },
   {
     term: "In Ardo",
     description: (
       <>
         <a href={ardo.docs}>Ardo</a>, {lowerFirst(ardo.what)}, runs its link check on Ferrolink.
+        This site is built with Ardo, and its build fails on any issue the check finds.
       </>
     ),
   },
@@ -146,8 +155,15 @@ export function Fit() {
       align="end"
       lead={
         <>
-          Add Ferrolink after your generator finishes, or make it part of your Vite build. This site
-          runs the same check on every build.
+          <p>
+            A broken link is easiest to fix before anyone follows it. The moment to catch it comes
+            after the generator has written the last page and before anything is deployed.
+          </p>
+          <p>
+            Ferrolink runs at that point in whichever form your build uses: a command after any
+            static site generator, a call from Node.js, or a Vite plugin that fails the build. It
+            checks what is on disk and nothing more, so the list below also says what it leaves out.
+          </p>
         </>
       }
     >

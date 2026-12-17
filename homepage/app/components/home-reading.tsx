@@ -39,12 +39,16 @@ export function Example() {
       lead={
         <>
           <p>
-            The installation guide still exists. Its heading now has the ID <code>install</code>,
-            the logo has a new file name and the whole site lives under <code>/docs/</code>.
+            A small reorganization breaks links quietly. In this build the installation guide still
+            exists, but its heading now has the ID <code>install</code>, the logo has a new file
+            name and the whole site has moved under <code>/docs/</code>. Each page still opens, and
+            nothing on it looks wrong.
           </p>
           <p>
-            Fix one reference at a time. Watch the line numbers and the report change together. In
-            CI, a single remaining issue makes the check exit with code 1.
+            Ferrolink reports every reference that no longer resolves, with its file, line and
+            reason: a missing file, a missing anchor, or a link that leaves the site’s folder. Fix
+            one reference at a time below and watch the report change with it. In CI, a single
+            remaining issue makes the check exit with code 1.
           </p>
         </>
       }
@@ -57,45 +61,6 @@ export function Example() {
   );
 }
 
-/** The four kinds of reference the check follows. */
-function WhatItReads() {
-  return (
-    <MonoAsides>
-      <MonoAside
-        label="Links and assets"
-        links={
-          <Link to="/reference/cli/#what-it-checks">
-            Every element and attribute it reads&nbsp;→
-          </Link>
-        }
-      >
-        <p>
-          Every address a page points at: links, images and responsive images, scripts, stylesheets,
-          video posters, embedded frames and the preview image a social network shows.
-        </p>
-      </MonoAside>
-      <MonoAside label="Anchors">
-        <p>
-          The part after the #. It must name an element on the target page, so a link lands on the
-          section it promises.
-        </p>
-      </MonoAside>
-      <MonoAside label="The site’s path">
-        <p>
-          On a site served under a folder such as <code>/docs/</code>, a link that forgets the
-          folder works on your laptop and fails online.
-        </p>
-      </MonoAside>
-      <MonoAside label="Deployment files">
-        <p>
-          Ardo’s <code>versions.json</code> and the redirect rules in <code>_redirects</code> and{" "}
-          <code>vercel.json</code>, whose destinations are links too.
-        </p>
-      </MonoAside>
-    </MonoAsides>
-  );
-}
-
 export function Explainer() {
   return (
     <MonoChapter
@@ -105,13 +70,58 @@ export function Explainer() {
       title="Follow the links your build actually wrote."
       lead={
         <>
-          A site generator turns Markdown into HTML, assigns heading IDs and rewrites asset paths.
-          Ferrolink reads that final folder before you deploy. It checks local destinations without
-          starting a server. It counts links to other hosts without fetching them.
+          <p>
+            Your readers never see your Markdown. A site generator turns it into HTML, assigns
+            heading IDs and rewrites asset paths, and each of those steps can change where a link
+            leads. A link that looks right in the source can still point at an ID the generator
+            never wrote.
+          </p>
+          <p>
+            Ferrolink reads the finished output folder before you deploy, every page in parallel. It
+            resolves each address the way a browser does and maps it to a file the way a static host
+            does, without starting a server. Links to other hosts are counted, not fetched, so the
+            check runs offline. These are the references it follows.
+          </p>
         </>
       }
     >
-      <WhatItReads />
+      <MonoAsides>
+        <MonoAside
+          label="Links and assets"
+          links={
+            <Link to="/reference/cli/#what-it-checks">
+              Every element and attribute it reads&nbsp;→
+            </Link>
+          }
+        >
+          <p>
+            Every address a page points at: links, images and responsive images, scripts,
+            stylesheets, video posters, embedded frames and the preview image a social network
+            shows. Links inside comments, scripts and styles are ignored, as a browser ignores them.
+          </p>
+        </MonoAside>
+        <MonoAside label="Anchors">
+          <p>
+            The part after the #. It must name an element’s <code>id</code>, or an{" "}
+            <code>&lt;a name&gt;</code>, on the target page, so a link lands on the section it
+            promises. <code>#top</code> and text fragments always resolve.
+          </p>
+        </MonoAside>
+        <MonoAside label="The site’s path">
+          <p>
+            On a site served under a folder such as <code>/docs/</code>, a link that forgets the
+            folder works on your laptop and fails online. Ferrolink reports such a link as outside
+            base.
+          </p>
+        </MonoAside>
+        <MonoAside label="Deployment files">
+          <p>
+            Ardo’s <code>versions.json</code> and the redirect rules in <code>_redirects</code> and{" "}
+            <code>vercel.json</code>. Their destinations are links too, so they are checked like any
+            link on a page.
+          </p>
+        </MonoAside>
+      </MonoAsides>
     </MonoChapter>
   );
 }
@@ -127,14 +137,17 @@ export function Paths() {
       lead={
         <>
           <p>
-            Under <code>/docs/</code>, the link <code>/guide</code> leaves the site. Even a capital
-            G can break a link that worked on your laptop. Ferrolink compares names exactly.
+            A link can work on your laptop and fail once the site is online. Under{" "}
+            <code>/docs/</code>, the link <code>/guide</code> leaves the site. A link to{" "}
+            <code>/Guide</code> may open from a local disk that ignores case and break on a host
+            that doesn’t.
           </p>
           <p>
-            A trailing slash points to the folder’s <code>index.html</code>. Otherwise Ferrolink
-            tries the exact file, then adds <code>.html</code>, then looks for a folder index.
-            Compare {spelled(paths.links.length)} links to {spelled(paths.files.length)} files
-            below.
+            Ferrolink follows the rules GitHub Pages, Netlify, Cloudflare Pages and most static
+            servers share. A trailing slash points to the folder’s <code>index.html</code>.
+            Otherwise the exact file wins, then the name with <code>.html</code>, then a folder
+            index, and names must match exactly. Compare {spelled(paths.links.length)} links to{" "}
+            {spelled(paths.files.length)} files below.
           </p>
         </>
       }
@@ -158,12 +171,15 @@ export function Versions() {
       lead={
         <>
           <p>
-            Use <code>exclude</code> to skip outgoing links in old pages. Ferrolink still checks
-            anchors when current pages link into the archive. Use <code>assumePresent</code> for
-            paths served by another deployment.
+            A versioned documentation site keeps old versions online. Their pages still link to
+            things that have since moved, and some versions come from a different build. Check
+            everything and the report fills with issues nobody will fix.
           </p>
           <p>
-            Try both rules below.{" "}
+            Two rules draw the line. <code>exclude</code> skips the links inside archived pages, yet
+            anchors are still checked when current pages link into the archive.{" "}
+            <code>assumePresent</code> accepts links to paths another deployment serves. Try both
+            below.{" "}
             {kept && (
               <>
                 One failure remains. The redirect in <code>{kept.source}</code> sends visitors to{" "}
@@ -238,12 +254,16 @@ export function SearchAudit() {
         <>
           <p>
             A sitemap lists a page for discovery. A <code>noindex</code> tag asks search engines to
-            leave it out. Both files can be valid on their own and still contradict each other.
+            leave it out. Both files can be valid on their own and still contradict each other, and
+            neither one shows the conflict when you read it alone.
           </p>
           <p>
-            Run the Rust CLI from a repository checkout to catch conflicting canonicals, blocked
-            sitemap URLs and missing pages. Include the deployment path in the public URL. JSON
-            reports give CI the rule, file and line.
+            The audit in the Rust CLI reads the sitemap, <code>robots.txt</code> and the head of
+            every built page, offline. It reports canonicals that point to missing or non-indexable
+            pages, sitemap URLs that <code>robots.txt</code> blocks for Googlebot, and sitemap
+            entries with no file in the build. Run it from a repository checkout with the public
+            URL, deployment path included. JSON reports give CI a stable code, the file and the
+            line.
           </p>
         </>
       }

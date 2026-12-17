@@ -29,8 +29,15 @@ const install = {
   title: <span id="start">Check the next build.</span>,
   lead: (
     <>
-      Run the CLI against your output folder or have Vite check the site after each build. Both use
-      the same Rust engine. {license} license.
+      <p>
+        Run the CLI against your output folder, or let the Vite plugin check the site after each
+        build. Both use the same Rust engine. The npm package brings a prebuilt binary, so a Node.js
+        project needs no Rust toolchain.
+      </p>
+      <p>
+        The getting-started guide walks through both, including sites served under a folder. The
+        command line, the library and the npm package are {license} licensed.
+      </p>
     </>
   ),
   commands: [
