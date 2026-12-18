@@ -10,7 +10,7 @@ import {
 } from "ferramenta-family/monografie";
 
 import code from "../data/highlighted.json";
-import { capitalized, kindLabel, renderedWith, samples, spelled } from "./home-data";
+import { capitalized, kindLabel, samples, spelled } from "./home-data";
 import "./check-specimens.css";
 
 /* The homepage's specimens: every page, option, issue and count here is real
@@ -143,7 +143,7 @@ export function ExampleSpecimen() {
         />
         <RepairControls state={current} onChange={setId} />
       </div>
-      <MonoFacing className="fl-facing" aria-live="polite">
+      <MonoFacing flow className="fl-facing" aria-live="polite">
         <MonoSheet label="The page, as built" meta="index.html">
           <MonoSourceLines
             lines={code.pages[stateIndex] ?? []}
@@ -153,8 +153,7 @@ export function ExampleSpecimen() {
         <ExampleResult state={current} />
       </MonoFacing>
       <MonoCaption>
-        Real output of the ferrolink npm package {renderedWith}, checked with{" "}
-        <code>siteUrl: "{example.siteUrl}"</code>. The build also holds{" "}
+        The check runs with <code>siteUrl: "{example.siteUrl}"</code>, and the build also holds{" "}
         {example.files.map(({ path }, index) => (
           <span key={path}>
             {index > 0 && " and "}
@@ -200,7 +199,7 @@ export function PathsSpecimen() {
         </MonoSheet>
       </MonoFacing>
       <MonoCaption>
-        Real output of the ferrolink npm package {renderedWith}. The build holds{" "}
+        The build holds{" "}
         {paths.files.map((path, index) => (
           <span key={path}>
             {index === 0 ? "" : index === paths.files.length - 1 ? " and " : ", "}
@@ -237,7 +236,7 @@ export function VersionsSpecimen() {
           onChange={setId}
         />
       </div>
-      <MonoFacing className="fl-facing" aria-live="polite">
+      <MonoFacing flow className="fl-facing" aria-live="polite">
         <MonoSheet label="The check, in Node.js" meta="check()">
           <MonoSourceLines lines={code.calls[versions.states.indexOf(current)] ?? []} />
         </MonoSheet>
@@ -246,9 +245,9 @@ export function VersionsSpecimen() {
         </MonoSheet>
       </MonoFacing>
       <MonoCaption>
-        Real output of the ferrolink npm package {renderedWith}, on a copy of the build below in a
-        temporary folder. Version 2 is current, version 1 is an archive with an old link, and
-        version 0 is listed in <code>versions.json</code> but deployed somewhere else.
+        Each check runs on a copy of the build below in a temporary folder. Version 2 is current,
+        version 1 is an archive with an old link, and version 0 is listed in{" "}
+        <code>versions.json</code> but deployed somewhere else.
       </MonoCaption>
       <VersionFiles current={current} />
     </MonoWide>
@@ -260,8 +259,7 @@ function VersionFiles({ current }: { current: (typeof versions.states)[number] }
     <details className="fl-details">
       <summary>Show the build’s files, versions.json and _redirects</summary>
       <MonoFacing className="fl-facing">
-        <div>
-          {" "}
+        <div className="fl-stack">
           <MonoSheet label="The build" meta={`${String(versions.files.length)} files`}>
             <MonoFileTree
               label="Versioned files"
@@ -289,7 +287,7 @@ function VersionFiles({ current }: { current: (typeof versions.states)[number] }
                 .map((issue) => issue.line)}
             />
           </MonoSheet>
-        </div>{" "}
+        </div>
         <MonoSheet label="The version list" meta="versions.json">
           <MonoSourceLines
             lines={code.manifest}
