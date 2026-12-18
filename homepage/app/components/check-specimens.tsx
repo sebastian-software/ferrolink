@@ -143,7 +143,7 @@ export function ExampleSpecimen() {
         />
         <RepairControls state={current} onChange={setId} />
       </div>
-      <MonoFacing className="fl-facing" aria-live="polite">
+      <MonoFacing flow className="fl-facing" aria-live="polite">
         <MonoSheet label="The page, as built" meta="index.html">
           <MonoSourceLines
             lines={code.pages[stateIndex] ?? []}
@@ -236,7 +236,7 @@ export function VersionsSpecimen() {
           onChange={setId}
         />
       </div>
-      <MonoFacing className="fl-facing" aria-live="polite">
+      <MonoFacing flow className="fl-facing" aria-live="polite">
         <MonoSheet label="The check, in Node.js" meta="check()">
           <MonoSourceLines lines={code.calls[versions.states.indexOf(current)] ?? []} />
         </MonoSheet>
@@ -259,8 +259,7 @@ function VersionFiles({ current }: { current: (typeof versions.states)[number] }
     <details className="fl-details">
       <summary>Show the build’s files, versions.json and _redirects</summary>
       <MonoFacing className="fl-facing">
-        <div>
-          {" "}
+        <div className="fl-stack">
           <MonoSheet label="The build" meta={`${String(versions.files.length)} files`}>
             <MonoFileTree
               label="Versioned files"
@@ -288,7 +287,7 @@ function VersionFiles({ current }: { current: (typeof versions.states)[number] }
                 .map((issue) => issue.line)}
             />
           </MonoSheet>
-        </div>{" "}
+        </div>
         <MonoSheet label="The version list" meta="versions.json">
           <MonoSourceLines
             lines={code.manifest}

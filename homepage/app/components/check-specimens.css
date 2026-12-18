@@ -138,6 +138,25 @@
 .fl-details .mono-facing {
   margin-top: 24px;
 }
+/* Two sheets stacked in one column of a facing: the package draws only its
+   direct sheets, so these get their own paper and ring. */
+.fl-stack {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-width: 0;
+}
+.fl-stack > .mono-sheet {
+  background: var(--mono-sheet);
+  box-shadow: var(--mono-sheet-ring);
+}
+
+@media (max-width: 960px) {
+  /* Match the package's 16px between stacked sheets. */
+  .fl-stack {
+    gap: 16px;
+  }
+}
 
 @media (max-width: 640px) {
   /* The package sets facing pages 48px apart here; keep 16px under the toggles. */
