@@ -59,6 +59,7 @@ export default function Root() {
       links={links}
       repository="https://github.com/sebastian-software/ferrolink"
       sections={sections}
+      start={{ href: "#install" }}
       homeClassName="fl-home"
       docsClassName="fl-docs"
       footer={

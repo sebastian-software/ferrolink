@@ -1,10 +1,10 @@
 import type { ArdoMetaFunction } from "ardo/runtime";
 
 import { MonoActions, MonoProductPage } from "ferramenta-family/monografie";
-import { opening } from "ferramenta-family/photography/ferrolink";
+import { banner, opening } from "ferramenta-family/photography/ferrolink";
 import { displayName, WORKSHOP } from "ferramenta-family/registry";
 
-import { ferrolink } from "../components/home-data";
+import { ferrolink, issueKinds, kindLabel, wholeCheck } from "../components/home-data";
 import { Fit, Scanner } from "../components/home-engine";
 import { Example, Explainer, Paths, SearchAudit, Versions } from "../components/home-reading";
 import { license, nodeVersions, rustVersion, version } from "../data/site.json";
@@ -66,6 +66,7 @@ export default function HomePage() {
       hero={{
         product: "ferrolink",
         photo: opening,
+        banner,
         instrumentLabel: opening.alt,
         kicker: `${ferrolink.what} · ${releaseLine} · Rust, Node.js and Vite`,
         title: displayName(ferrolink),
@@ -77,6 +78,27 @@ export default function HomePage() {
             exact line to fix. <a href="#example">Repair three links&nbsp;↓</a>
           </>
         ),
+        figures: [
+          {
+            value: `${wholeCheck.milliseconds.toLocaleString("en-US", { maximumFractionDigits: 1 })} ms`,
+            label: `for the whole check of ${wholeCheck.pages} pages of the Ardo documentation on ${wholeCheck.threads} threads, measured with Ferrolink ${wholeCheck.version}`,
+            href: "#scanner",
+          },
+          {
+            value: issueKinds.length,
+            label: `kinds of issue, each reported with its file and line: ${issueKinds.map((kind) => kindLabel(kind)).join(", ")}`,
+            href: "#example",
+          },
+          {
+            value: 3,
+            label: "ways to run one Rust engine: the command line, Node.js and a Vite build",
+            href: "#fit",
+          },
+        ],
+      }}
+      close={{
+        line: "Catch broken links before they go live.",
+        text: "The getting-started guide sets up the command line and the Vite build check, and shows how to read the report.",
       }}
       guide="/guide/getting-started/"
       install={install}

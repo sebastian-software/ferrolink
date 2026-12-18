@@ -52,7 +52,7 @@ export function Scanner() {
       label="Inside the scanner"
       bridge="Before any link is checked, every page has to be read."
       title="Two expressions read the page."
-      tone="graphite"
+      tone="steel"
       photo={{ ...scan, position: "right" }}
       lead={
         <>
