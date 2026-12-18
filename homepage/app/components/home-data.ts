@@ -8,9 +8,6 @@ import homeSamples from "../data/home-samples.json";
    (scripts/write-site-data.mjs, at build time). */
 export const samples = homeSamples;
 
-/** The npm package version that rendered the specimens. */
-export const renderedWith = samples.renderedWith.ferrolink;
-
 const member = family.find((entry) => entry.name === "ferrolink");
 if (!member) throw new Error("Ferrolink is missing from the family registry.");
 export const ferrolink = member;

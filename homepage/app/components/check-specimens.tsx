@@ -10,7 +10,7 @@ import {
 } from "ferramenta-family/monografie";
 
 import code from "../data/highlighted.json";
-import { capitalized, kindLabel, renderedWith, samples, spelled } from "./home-data";
+import { capitalized, kindLabel, samples, spelled } from "./home-data";
 import "./check-specimens.css";
 
 /* The homepage's specimens: every page, option, issue and count here is real
@@ -153,8 +153,7 @@ export function ExampleSpecimen() {
         <ExampleResult state={current} />
       </MonoFacing>
       <MonoCaption>
-        Real output of the ferrolink npm package {renderedWith}, checked with{" "}
-        <code>siteUrl: "{example.siteUrl}"</code>. The build also holds{" "}
+        The check runs with <code>siteUrl: "{example.siteUrl}"</code>, and the build also holds{" "}
         {example.files.map(({ path }, index) => (
           <span key={path}>
             {index > 0 && " and "}
@@ -200,7 +199,7 @@ export function PathsSpecimen() {
         </MonoSheet>
       </MonoFacing>
       <MonoCaption>
-        Real output of the ferrolink npm package {renderedWith}. The build holds{" "}
+        The build holds{" "}
         {paths.files.map((path, index) => (
           <span key={path}>
             {index === 0 ? "" : index === paths.files.length - 1 ? " and " : ", "}
@@ -246,9 +245,9 @@ export function VersionsSpecimen() {
         </MonoSheet>
       </MonoFacing>
       <MonoCaption>
-        Real output of the ferrolink npm package {renderedWith}, on a copy of the build below in a
-        temporary folder. Version 2 is current, version 1 is an archive with an old link, and
-        version 0 is listed in <code>versions.json</code> but deployed somewhere else.
+        Each check runs on a copy of the build below in a temporary folder. Version 2 is current,
+        version 1 is an archive with an old link, and version 0 is listed in{" "}
+        <code>versions.json</code> but deployed somewhere else.
       </MonoCaption>
       <VersionFiles current={current} />
     </MonoWide>
