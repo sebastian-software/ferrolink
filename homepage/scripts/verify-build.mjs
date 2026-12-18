@@ -107,9 +107,15 @@ function verifyHomepage(html) {
     assert(html.includes(`id="${id}"`), `Preserve the published homepage anchor #${id}.`);
   }
   assert(
-    html.includes('data-product="ferrolink"') && html.includes('data-placement="opening"'),
-    "The homepage opening should show Ferrolink's own instrument.",
+    html.includes('class="mono-banner" data-product="ferrolink" data-source="banner"') &&
+      html.includes('class="mono-banner-photo"'),
+    "The homepage should open on Ferrolink's own banner photograph.",
   );
+  const figures = /<ul class="mono-hero-figures">(.*?)<\/ul>/s.exec(html)?.[1];
+  assert(figures, "The homepage opening should list its figures.");
+  for (const [, id] of figures.matchAll(/href="#([^"]+)"/g)) {
+    assert(html.includes(`id="${id}"`), `The figure linking to #${id} has no chapter to prove it.`);
+  }
 }
 
 /** Renders no Ferra class beyond the identity parts Monografie reuses. */

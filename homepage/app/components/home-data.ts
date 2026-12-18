@@ -21,6 +21,22 @@ if (!application?.runsOn?.includes("ferrolink")) {
 }
 export const ardo = application;
 
+/** The failed example reports one issue of every kind the check knows. */
+export const issueKinds = [
+  ...new Set(samples.example.states[0]?.issues.map((issue) => issue.kind) ?? []),
+];
+if (issueKinds.length === 0) throw new Error("The failed example reports no issues.");
+
+const wholeCheckTask = samples.speed.tasks.find((task) => task.id === "check");
+if (!wholeCheckTask) throw new Error("The parser comparison lacks the whole check.");
+/** The measured whole check on all cores, from docs/parsers.md. */
+export const wholeCheck = {
+  milliseconds: wholeCheckTask.ferroni,
+  pages: samples.speed.measured.pages,
+  threads: samples.speed.measured.threads,
+  version: samples.speed.measured.ferrolink,
+};
+
 /** The issue kinds as the command line and formatIssues() print them. */
 export const kindLabel = (kind: string) => kind.replaceAll("_", " ");
 

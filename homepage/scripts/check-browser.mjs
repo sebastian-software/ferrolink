@@ -94,15 +94,14 @@ try {
 async function verifyHomepage(page, origin) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(new URL("/", origin).href, { waitUntil: "load" });
-  const shots = page.locator("img.mono-photograph");
+  // The banner and the five chapter photographs, each its own picture.
+  const shots = page.locator("img.mono-banner-photo, img.mono-photograph");
   assert.equal(await shots.count(), 6);
   assert.equal(
     await shots.evaluateAll((images) => new Set(images.map((image) => image.src)).size),
     6,
   );
-  const opening = page.locator(".mono-hero-art img");
-  assert.equal(await opening.count(), 1);
-  assert.equal(await opening.evaluate((image) => image.closest("a, button") === null), true);
+  await verifyOpening(page);
   await verifyExample(page);
   await verifyRepairs(page);
   await verifyPaths(page);
@@ -110,6 +109,20 @@ async function verifyHomepage(page, origin) {
   await verifyDetails(page);
   await verifyChart(page);
   await verifyHomepageMenu(page, origin);
+}
+/** The banner photograph with the heading on it, and figures that each lead to their chapter. */
+async function verifyOpening(page) {
+  const opening = page.locator(".mono-banner img.mono-banner-photo");
+  assert.equal(await opening.count(), 1);
+  assert.equal(await opening.evaluate((image) => image.closest("a, button") === null), true);
+  assert.equal(await page.locator(".mono-banner .mono-banner-copy h1").count(), 1);
+  const figures = page.locator(".mono-hero-after ul.mono-hero-figures a");
+  assert.equal(await figures.count(), 3);
+  for (const href of await figures.evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href")),
+  )) {
+    assert.equal(await page.locator(href).count(), 1, `The figure ${href} has no chapter`);
+  }
 }
 async function verifyExample(page) {
   const example = page.locator("#example");
