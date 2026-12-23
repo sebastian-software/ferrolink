@@ -102,38 +102,36 @@ export type ParserComparisonProps = {
 export function ParserComparison({ conditions, report }: ParserComparisonProps) {
   const [id, setId] = useState<TaskId>("scan");
   return (
-    <div className="fl-race">
-      <MonoRaceChart
-        title="Four ways to read the same pages"
-        description="Ferrolink’s scanner is 1×, and a shorter bar took less time. Each scanner ran inside Ferrolink and fed the same check."
-        ariaLabel={`Time for ${TASKS[id].phrase}, relative to Ferrolink’s scanner`}
-        rows={rowsFor(id)}
-        controls={
-          <MonoSegmented
-            label="Task"
-            value={id}
-            options={ORDER.map((value) => ({ value, label: TASKS[value].label }))}
-            onChange={(value) => {
-              if (isTask(value)) setId(value);
-            }}
-          />
-        }
-        actions={
-          <>
-            <EvidenceDialog
-              action="Every figure"
-              title="Every figure"
-              subtitle="Measured times and their ratio to Ferrolink’s scanner."
-            >
-              <Figures />
-            </EvidenceDialog>
-            <EvidenceDialog action="How it was measured" title="How this was measured">
-              {conditions}
-            </EvidenceDialog>
-          </>
-        }
-        reportLink={report}
-      />
-    </div>
+    <MonoRaceChart
+      title="Four ways to read the same pages"
+      description="Ferrolink’s scanner is 1×, and a shorter bar took less time. Each scanner ran inside Ferrolink and fed the same check."
+      ariaLabel={`Time for ${TASKS[id].phrase}, relative to Ferrolink’s scanner`}
+      rows={rowsFor(id)}
+      controls={
+        <MonoSegmented
+          label="Task"
+          value={id}
+          options={ORDER.map((value) => ({ value, label: TASKS[value].label }))}
+          onChange={(value) => {
+            if (isTask(value)) setId(value);
+          }}
+        />
+      }
+      actions={
+        <>
+          <EvidenceDialog
+            action="Every figure"
+            title="Every figure"
+            subtitle="Measured times and their ratio to Ferrolink’s scanner."
+          >
+            <Figures />
+          </EvidenceDialog>
+          <EvidenceDialog action="How it was measured" title="How this was measured">
+            {conditions}
+          </EvidenceDialog>
+        </>
+      }
+      reportLink={report}
+    />
   );
 }
