@@ -93,10 +93,21 @@ function verifyHomepage(html) {
     html.includes('class="mono-source-lines"') && html.includes('data-marked="true"'),
     "Missing highlighted findings",
   );
-  assert(html.includes('class="mono fl-home"'), "The homepage should use the Monografie page.");
+  // The surface's class is generated; the documentation pages above must not have it.
+  assert(
+    /class="mono [\w-]+ fl-home"/.test(html),
+    "The homepage should use the Monografie page on the Foundry surface.",
+  );
   for (const id of [
     "overview",
     "example",
+    "workbench",
+    "anchors",
+    "assets",
+    "redirects",
+    "architecture",
+    "install",
+    "work",
     "paths",
     "versions",
     "audit",
@@ -111,10 +122,38 @@ function verifyHomepage(html) {
       html.includes('class="mono-banner-photo"'),
     "The homepage should open on Ferrolink's own banner photograph.",
   );
+  const banner = html.slice(html.indexOf('class="mono-banner-copy"'), html.indexOf('id="example"'));
+  assert(
+    banner.includes("cargo install --locked ferrolink"),
+    "The banner should carry the install command.",
+  );
+  verifyFinale(html);
   const figures = /<ul class="mono-hero-figures">(.*?)<\/ul>/s.exec(html)?.[1];
   assert(figures, "The homepage opening should list its figures.");
   for (const [, id] of figures.matchAll(/href="#([^"]+)"/g)) {
     assert(html.includes(`id="${id}"`), `The figure linking to #${id} has no chapter to prove it.`);
+  }
+}
+
+/** The closing band follows the installation and credits what Ferrolink builds on. */
+function verifyFinale(html) {
+  const links = new Set(
+    [...html.slice(html.indexOf('id="work"')).matchAll(/href="([^"]+)"/g)].map(([, href]) => href),
+  );
+  assert(
+    html.indexOf('id="install"') < html.indexOf('id="work"'),
+    "The closing band should follow the installation.",
+  );
+  for (const href of [
+    "https://github.com/kkos/oniguruma",
+    "https://github.com/dmtrKovalenko/zlob",
+    "https://crates.io/crates/html5gum",
+    "https://github.com/sebastian-software/ferrolink/blob/main/LICENSE",
+    "https://ardo-docs.dev",
+    "https://oss.sebastian-software.com",
+    "https://sebastian-consulting.com",
+  ]) {
+    assert(links.has(href), `The closing band no longer links ${href}.`);
   }
 }
 

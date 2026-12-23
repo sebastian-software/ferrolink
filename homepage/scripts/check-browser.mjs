@@ -83,31 +83,33 @@ try {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await capture(page, origin);
   console.log(
-    "Verified all pages at eight widths, the homepage's real-output toggles, chart and menu, navigation, search, focus return, reduced motion and runtime errors.",
+    "Verified all pages at eight widths, the homepage's specimens, workbench, dialogs, chart and menu, navigation, search, focus return, reduced motion and runtime errors.",
   );
 } finally {
   await browser?.close();
   await previewServer?.close();
 }
 
-/** The homepage's toggles, the chart's tooltip and the Monografie menu. */
+/** The homepage's photographs, specimens, workbench, dialogs, chart and menu. */
 async function verifyHomepage(page, origin) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(new URL("/", origin).href, { waitUntil: "load" });
-  // The banner and the five chapter photographs, each its own picture.
+  // The banner, five chapter photographs and the opening in the closing band.
   const shots = page.locator("img.mono-banner-photo, img.mono-photograph");
-  assert.equal(await shots.count(), 6);
+  assert.equal(await shots.count(), 7);
   assert.equal(
     await shots.evaluateAll((images) => new Set(images.map((image) => image.src)).size),
-    6,
+    7,
   );
   await verifyOpening(page);
+  await verifyHeaderContrast(page);
   await verifyExample(page);
   await verifyRepairs(page);
-  await verifyPaths(page);
   await verifyVersions(page);
-  await verifyDetails(page);
+  await verifyCommandLine(page);
   await verifyChart(page);
+  await verifyWorkbench(page, origin);
+  await verifyDialogs(page, origin);
   await verifyHomepageMenu(page, origin);
 }
 /** The banner photograph with the heading on it, and figures that each lead to their chapter. */
@@ -116,6 +118,17 @@ async function verifyOpening(page) {
   assert.equal(await opening.count(), 1);
   assert.equal(await opening.evaluate((image) => image.closest("a, button") === null), true);
   assert.equal(await page.locator(".mono-banner .mono-banner-copy h1").count(), 1);
+  // The instrument starts halfway across the photograph; the copy ends before it.
+  for (const width of [1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const copy = await page
+      .locator(".mono-banner-copy")
+      .locator("h1, p, code, button, a")
+      .evaluateAll((parts) => Math.max(...parts.map((part) => part.getBoundingClientRect().right)));
+    assert(copy <= width / 2, `The banner copy runs into the photograph at ${width}px: ${copy}px`);
+  }
+  await verifyCopyButton(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
   const figures = page.locator(".mono-hero-after ul.mono-hero-figures a");
   assert.equal(await figures.count(), 3);
   for (const href of await figures.evaluateAll((links) =>
@@ -124,24 +137,40 @@ async function verifyOpening(page) {
     assert.equal(await page.locator(href).count(), 1, `The figure ${href} has no chapter`);
   }
 }
+/** The dark surface must not swallow the header's controls. */
+async function verifyHeaderContrast(page) {
+  for (const selector of [selectors.homeMenu, selectors.search]) {
+    const channels = await page
+      .locator(selector)
+      .evaluate((button) => getComputedStyle(button).color.match(/\d+/g).slice(0, 3).map(Number));
+    assert(
+      channels.every((channel) => channel > 180),
+      `${selector} is dark on the dark header: ${channels}`,
+    );
+  }
+}
+/** A long install command must not break the word on the button beside it. */
+async function verifyCopyButton(page) {
+  const button = page.locator(".mono-banner").getByRole("button", { name: "Copy", exact: true });
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const box = await button.boundingBox();
+    assert(box && box.height < 30, `The Copy button wraps at ${width}px`);
+  }
+}
 async function verifyExample(page) {
   const example = page.locator("#example");
+  const report = example.locator(".fl-report");
   const choices = example.getByRole("group", { name: "Build", exact: true });
   await example.getByText("Three issues found", { exact: true }).waitFor();
-  assert.match(await example.textContent(), /outside base/);
-  assert.match(await example.textContent(), /missing anchor/);
+  assert.match(await report.textContent(), /outside base/);
+  assert.match(await report.textContent(), /missing anchor/);
   await choices.getByRole("button", { name: "After the fix", exact: true }).click();
   await example.getByText("No issues found", { exact: true }).waitFor();
-  assert.doesNotMatch(
-    await example.locator(".mono-facing").first().textContent(),
-    /missing anchor/,
-  );
-  assert.match(await example.textContent(), /one external URL, not fetched/);
+  assert.doesNotMatch(await report.textContent(), /missing anchor/);
+  assert.match(await report.textContent(), /one external URL, not fetched/);
   await choices.getByRole("button", { name: "Before the fix", exact: true }).click();
   await example.getByText("Three issues found", { exact: true }).waitFor();
-  await example.locator("summary").click();
-  assert.match(await example.textContent(), /id="install"/);
-  await example.locator("summary").click();
 }
 async function verifyRepairs(page) {
   const example = page.locator("#example");
@@ -153,31 +182,31 @@ async function verifyRepairs(page) {
     const remaining = await fixes.evaluateAll((inputs) =>
       inputs.flatMap((input, i) => (input.checked ? [] : [i + 3])),
     );
-    const marked = await example
-      .locator(".mono-source-lines")
-      .first()
-      .locator("li")
-      .evaluateAll((lines) =>
-        lines.flatMap((line, i) => (line.dataset.marked !== undefined ? [i + 1] : [])),
-      );
-    assert.deepEqual(marked, remaining);
-    const report = await example.locator(".fl-where").allTextContents();
-    assert.deepEqual(
-      report.map((text) => Number(text.split(" ")[1])),
-      remaining,
-    );
+    assert.deepEqual(await markedLines(example), remaining);
+    assert.deepEqual(await reportedLines(example), remaining);
   }
 }
-async function verifyPaths(page) {
-  const paths = page.locator("#paths");
-  await paths.getByText("Eight links, five found", { exact: true }).waitFor();
-  assert.match(await paths.textContent(), /\/docs\/Guidebroken link/);
+/** The lines marked in a specimen's first source file. */
+async function markedLines(specimen) {
+  return specimen
+    .locator(".mono-source-lines")
+    .first()
+    .locator("li")
+    .evaluateAll((lines) =>
+      lines.flatMap((line, i) => (line.dataset.marked !== undefined ? [i + 1] : [])),
+    );
+}
+/** The lines a specimen's report names. */
+async function reportedLines(specimen) {
+  const report = await specimen.locator(".fl-line").allTextContents();
+  return report.map((text) => Number(text.split(" ")[1]));
 }
 async function verifyVersions(page) {
   const versions = page.locator("#versions");
+  const report = versions.locator(".fl-report");
   const choices = versions.getByRole("group", { name: "Check", exact: true });
   await versions.getByText("Three issues found", { exact: true }).waitFor();
-  assert.match(await versions.textContent(), /v1\/index\.html/);
+  assert.match(await report.textContent(), /v1\/index\.html/);
   await choices.getByRole("button", { name: "Skip the archive", exact: true }).click();
   await versions.getByText("Two issues found", { exact: true }).waitFor();
   assert.match(await versions.textContent(), /exclude: \["v1\/\*\*"\]/);
@@ -185,32 +214,85 @@ async function verifyVersions(page) {
     .getByRole("button", { name: "Accept the separate deployment", exact: true })
     .click();
   await versions.getByText("One issue found", { exact: true }).waitFor();
-  assert.doesNotMatch(await versions.locator(".mono-facing").first().textContent(), /\/v0\//);
+  assert.doesNotMatch(await report.textContent(), /\/v0\//);
 }
-async function verifyDetails(page) {
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const id of ["versions", "audit"]) {
-      const section = page.locator(`#${id}`);
-      await section.locator("summary").click();
-      await section.locator(id === "audit" ? "table" : ".mono-file-tree").waitFor();
-      assert(
-        await page.evaluate(
-          () => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth,
-        ),
-      );
-      await section.locator("summary").click();
-    }
+/** The CI gate and the search audit show what the command line printed. */
+async function verifyCommandLine(page) {
+  const gate = page.locator("#fit");
+  await gate.getByText("Exit code 1", { exact: false }).waitFor();
+  assert.match(await gate.locator("pre").textContent(), /3 issues in/);
+  await gate.getByRole("button", { name: "All references resolve", exact: true }).click();
+  await gate.getByText("Exit code 0", { exact: false }).waitFor();
+  assert.match(await gate.locator("pre").textContent(), /No issues/);
+  const audit = page.locator("#audit");
+  assert.match(await audit.locator("pre").textContent(), /marked noindex/);
+  assert.deepEqual(await markedLines(audit), [4, 5, 6]);
+}
+/** Each workbench tab opens its own panel, by click, from a link and from its published anchor. */
+async function verifyWorkbench(page, origin) {
+  for (const id of ["anchors", "assets", "paths", "redirects"]) {
+    const panel = page.locator(`#mono-panel-${id}`);
+    await page.goto(new URL(`/#${id}`, origin).href, { waitUntil: "load" });
+    await panel.waitFor();
+    const visible = await page.locator("[id^=mono-panel-]:visible").count();
+    assert.equal(visible, 1, `#${id} opens more than its own panel`);
+    await page.goto(new URL("/", origin).href, { waitUntil: "load" });
+    await page.locator(`#overview a[href="#${id}"]`).click();
+    await panel.waitFor();
+    await page.locator(id === "anchors" ? "#assets" : "#anchors").click();
+    await panel.waitFor({ state: "hidden" });
+    await page.locator(`#${id}`).click();
+    await panel.waitFor();
+    await (id === "paths" ? verifyPaths(panel) : verifyCases(panel));
   }
 }
-
+async function verifyPaths(panel) {
+  await panel.getByText("Eight links, five found", { exact: true }).waitFor();
+  assert.match(await panel.textContent(), /\/docs\/Guidebroken link/);
+}
+/** Every choice in a tab marks exactly the lines its report names. */
+async function verifyCases(panel) {
+  for (const choice of await panel.getByRole("group").getByRole("button").all()) {
+    await choice.click();
+    assert.deepEqual(await markedLines(panel), await reportedLines(panel));
+  }
+}
+/** Every dialog opens, fits the window, passes the accessibility check and returns focus. */
+async function verifyDialogs(page, origin) {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(new URL("/", origin).href, { waitUntil: "load" });
+    const openers = await page.locator('.fl-dialog > button[aria-haspopup="dialog"]').all();
+    assert.equal(openers.length, 5, "Expected five dialogs");
+    for (const opener of openers) await verifyDialog(page, opener, width);
+  }
+}
+async function verifyDialog(page, opener, width) {
+  const name = await opener.textContent();
+  await opener.click();
+  const dialog = page.locator('.fl-dialog [role="dialog"]:visible');
+  await dialog.waitFor();
+  const close = await dialog.getByRole("button", { name: /^Close/ }).boundingBox();
+  assert(
+    close && close.x >= 0 && close.x + close.width <= width && close.height < 48,
+    `The dialog "${name}" squeezes its close button at ${width}px`,
+  );
+  await verifyAccessibility(page, `The dialog "${name}"`, { name: `${width}px` });
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert(
+    await opener.evaluate((button) => button === document.activeElement),
+    `The dialog "${name}" does not return focus`,
+  );
+}
 async function verifyChart(page) {
   const chart = page.locator("#scanner");
+  const race = chart.getByRole("list", { name: /relative to Ferrolink/ }).getByRole("listitem");
+  assert.equal(await race.count(), 4);
+  assert.match(await race.first().textContent(), /Ferrolink.*1\.00×/);
+  assert.match(await race.last().textContent(), /html5ever.*2\.55×/);
   await chart.getByRole("button", { name: "The whole check, all cores", exact: true }).click();
-  const bar = chart.locator(".mono-bars li").nth(1);
-  await bar.focus();
-  await chart.locator(".mono-tip[data-show]").waitFor();
-  assert.match(await chart.locator(".mono-tip").textContent(), /Ferroni/);
+  assert.match(await race.nth(1).textContent(), /html5gum.*0\.96×/);
   assert.doesNotMatch(await chart.textContent(), /NaN|Infinity|undefined/);
 }
 async function verifyHomepageMenu(page, origin) {
@@ -219,6 +301,7 @@ async function verifyHomepageMenu(page, origin) {
   const button = page.locator(selectors.homeMenu);
   await button.click();
   await page.locator(selectors.nav).getByRole("link", { name: "Guide", exact: true }).waitFor();
+  await verifyAccessibility(page, "The open homepage menu", { name: "phone" });
   await page.keyboard.press("Escape");
   assert.equal(await button.getAttribute("aria-expanded"), "false", "The menu did not close");
   assert(

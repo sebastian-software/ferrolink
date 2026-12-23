@@ -28,7 +28,7 @@ const wholeCheckTask = samples.speed.tasks.find((task) => task.id === "check");
 if (!wholeCheckTask) throw new Error("The parser comparison lacks the whole check.");
 /** The measured whole check on all cores, from docs/parsers.md. */
 export const wholeCheck = {
-  milliseconds: wholeCheckTask.ferroni,
+  time: `${wholeCheckTask.ferroni.toLocaleString("en-US", { maximumFractionDigits: 1 })} ms`,
   pages: samples.speed.measured.pages,
   threads: samples.speed.measured.threads,
   version: samples.speed.measured.ferrolink,
@@ -46,3 +46,18 @@ export const capitalized = (text: string) => `${text.charAt(0).toUpperCase()}${t
 
 /** The first letter in lower case, to set a registry phrase inside a sentence. */
 export const lowerFirst = (text: string) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+
+/** A count and its noun, in words. */
+export const counted = (count: number, one: string, many: string) =>
+  `${spelled(count)} ${count === 1 ? one : many}`;
+
+export type Issue = (typeof samples.example.states)[number]["issues"][number];
+
+export const issueLabel = (issues: number) =>
+  issues === 0 ? "No issues found" : capitalized(`${counted(issues, "issue", "issues")} found`);
+
+/** The lines a file's issues point at, to mark them in its source. */
+export const markedLines = (issues: readonly Issue[], source?: string) =>
+  issues
+    .filter((issue) => source === undefined || issue.source === source)
+    .map((issue) => issue.line);

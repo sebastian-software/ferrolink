@@ -1,5 +1,5 @@
 import { highlightCode } from "ardo/vite";
-import { paperTheme } from "ferramenta-family/syntax";
+import { foundryTheme } from "ferramenta-family/syntax";
 import assert from "node:assert/strict";
 
 import samples from "../app/data/home-samples.json" with { type: "json" };
@@ -28,7 +28,7 @@ function parseLine(html, source) {
 
 async function lines(text, language) {
   const source = text.trimEnd();
-  const html = await highlightCode(source, language, { theme: paperTheme });
+  const html = await highlightCode(source, language, { theme: foundryTheme });
   const code = html.split("<code>")[1]?.split("</code>")[0];
   assert(code?.includes("color:"), `Missing syntax colors for ${language}`);
   const original = source.split("\n");
@@ -45,8 +45,21 @@ function callSource(options) {
   return [...source, "});"].join("\n");
 }
 
+/** The steps that build, check and deploy a site, as a GitHub Actions job writes them. */
+const workflow = `- run: cargo install --locked ferrolink
+- run: npm run build
+
+# A broken link ends the job here.
+- run: >
+    ferrolink check dist
+    --site-url https://example.org/docs/
+
+- uses: actions/deploy-pages@v5`;
+
 export async function highlightedSamples() {
-  const { example, versions } = samples;
+  const { audit, example, versions, workbench } = samples;
+  const all = async (entries, language) =>
+    Promise.all(entries.map((entry) => lines(entry.text, language)));
   const pages = await Promise.all(example.states.map((state) => lines(state.page, "html")));
   const files = await Promise.all(
     example.files.map((file) => lines(file.text, file.path.endsWith(".svg") ? "xml" : "html")),
@@ -54,10 +67,27 @@ export async function highlightedSamples() {
   const calls = await Promise.all(
     versions.states.map((state) => lines(callSource(state.options), "javascript")),
   );
-  const manifest = await lines(versions.manifest, "json");
-  const audit = await lines(
-    "cargo run --release --locked -- audit build/client \\\n  --site-url https://example.org/ardo/ \\\n  --format json",
-    "shellscript",
-  );
-  return { pages, files, calls, manifest, audit };
+  return {
+    pages,
+    files,
+    calls,
+    manifest: await lines(versions.manifest, "json"),
+    anchors: await all(workbench.anchors, "html"),
+    assets: await all(workbench.assets, "html"),
+    // No grammar covers _redirects, so its rules stay plain text.
+    redirects: await Promise.all(
+      workbench.redirects.map((entry) =>
+        entry.path.endsWith(".json") ? lines(entry.text, "json") : plain(entry.text),
+      ),
+    ),
+    workflow: await lines(workflow, "yaml"),
+    sitemap: await lines(audit.sitemap, "xml"),
+  };
+}
+
+function plain(text) {
+  return text
+    .trimEnd()
+    .split("\n")
+    .map((line) => ({ tokens: [{ text: line }] }));
 }
