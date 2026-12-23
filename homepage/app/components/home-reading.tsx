@@ -1,13 +1,8 @@
 import { ArdoLink as Link } from "ardo/runtime";
 import {
-  MonoAside,
-  MonoAsides,
-  MonoCard,
+  MonoCapabilityGrid,
   MonoChapter,
-  MonoCredit,
-  MonoDisclosure,
-  MonoSourceLines,
-  MonoTable,
+  MonoTableViewport,
   MonoWide,
 } from "ferramenta-family/monografie";
 import {
@@ -17,17 +12,18 @@ import {
   repair,
 } from "ferramenta-family/photography/ferrolink";
 
-import code from "../data/highlighted.json";
 import { auditComparison } from "../data/site.json";
-import { ExampleSpecimen, PathsSpecimen, VersionsSpecimen } from "./check-specimens";
-import { samples, spelled } from "./home-data";
+import { ExampleSpecimen, VersionsSpecimen } from "./check-specimens";
+import { CheckWorkbench } from "./check-workbench";
+import { EvidenceDialog } from "./evidence-dialog";
+import { AuditSpecimen } from "./gate-specimens";
+import { samples } from "./home-data";
 
-/* The homepage's reading chapters: what a broken reference is, a failed
-   check, host paths, and old versions with their deployment files. */
+/* The homepage's reading chapters: a failed check, what gets checked, the
+   workbench, old versions with their deployment files, and the search audit. */
 
-const { paths, versions } = samples;
 /** The one issue left once both rules for old versions are in place. */
-const kept = versions.states.at(-1)?.issues[0];
+const kept = samples.versions.states.at(-1)?.issues[0];
 
 export function Example() {
   return (
@@ -39,123 +35,114 @@ export function Example() {
       lead={
         <>
           <p>
-            A small reorganization breaks links quietly. In this build the installation guide still
-            exists, but its heading now has the ID <code>install</code>, the logo has a new file
-            name and the whole site has moved under <code>/docs/</code>. Each page still opens, and
-            nothing on it looks wrong.
+            A small reorganization breaks links quietly. In this build the installation heading has
+            a new ID, the logo has a new file name and the site has moved under <code>/docs/</code>.
+            Every page still opens, and nothing on it looks wrong.
           </p>
           <p>
-            Ferrolink reports every reference that no longer resolves, with its file, line and
-            reason: a missing file, a missing anchor, or a link that leaves the site’s folder. Fix
-            one reference at a time below and watch the report change with it. In CI, a single
-            remaining issue makes the check exit with code 1.
+            Ferrolink names each reference that no longer resolves, with its file, line and reason.
+            Fix them one at a time and watch the report change.
           </p>
         </>
       }
     >
       <ExampleSpecimen />
-      <MonoCredit>
-        <Link to="/guide/getting-started/">Run the check on your own build&nbsp;→</Link>
-      </MonoCredit>
     </MonoChapter>
   );
 }
 
-export function Explainer() {
+const CAPABILITIES = [
+  {
+    tag: "Anchors",
+    title: "Find the heading that moved",
+    summary:
+      "A #fragment has to name an element on its target page, across every page of the build.",
+    meta: "id and <a name>",
+    href: "#anchors",
+  },
+  {
+    tag: "Assets",
+    title: "Miss no image or script",
+    summary:
+      "Scripts, stylesheets, responsive images, posters and social previews all have to exist.",
+    meta: "src, srcset, og:image",
+    href: "#assets",
+  },
+  {
+    tag: "Base path",
+    title: "Catch links that leave the site",
+    summary:
+      "A link that forgets /docs/ can work on your laptop and fail online. The report says so.",
+    meta: "outside base",
+    href: "#paths",
+  },
+  {
+    tag: "Redirects",
+    title: "Check the host’s rules, too",
+    summary:
+      "Redirects for Netlify, Cloudflare Pages and Vercel have to lead to a page that exists.",
+    meta: "_redirects, vercel.json",
+    href: "#redirects",
+  },
+  {
+    tag: "Versions",
+    title: "Leave old releases in peace",
+    summary:
+      "Skip the links inside an archive while links into it are still checked, anchors included.",
+    meta: "exclude, assumePresent",
+    href: "#versions",
+  },
+  {
+    tag: "Search audit",
+    title: "Compare the sitemap with the pages",
+    summary:
+      "Sitemaps, canonicals, noindex and robots.txt are read together, before a crawler does.",
+    meta: "ferrolink audit",
+    href: "#audit",
+  },
+];
+
+export function Overview() {
   return (
     <MonoChapter
       id="overview"
       label="What gets checked"
-      bridge="The page above is the HTML a build wrote, and that is what Ferrolink reads."
-      title="Follow the links your build actually wrote."
+      title="Check the site your readers will get."
       lead={
-        <>
-          <p>
-            Your readers never see your Markdown. A site generator turns it into HTML, assigns
-            heading IDs and rewrites asset paths, and each of those steps can change where a link
-            leads. A link that looks right in the source can still point at an ID the generator
-            never wrote.
-          </p>
-          <p>
-            Ferrolink reads the finished output folder before you deploy, every page in parallel. It
-            resolves each address the way a browser does and maps it to a file the way a static host
-            does, without starting a server. Links to other hosts are counted, not fetched, so the
-            check runs offline. These are the references it follows.
-          </p>
-        </>
+        <p>
+          Your readers never see your Markdown. A generator turns it into HTML, assigns heading IDs
+          and rewrites asset paths, and each step can change where a link leads. So Ferrolink reads
+          the finished output instead of the source.
+        </p>
       }
     >
-      <MonoAsides>
-        <MonoAside
-          label="Links and assets"
-          links={
-            <Link to="/reference/cli/#what-it-checks">
-              Every element and attribute it reads&nbsp;→
-            </Link>
-          }
-        >
-          <p>
-            Every address a page points at: links, images and responsive images, scripts,
-            stylesheets, video posters, embedded frames and the preview image a social network
-            shows. Links inside comments, scripts and styles are ignored, as a browser ignores them.
-          </p>
-        </MonoAside>
-        <MonoAside label="Anchors">
-          <p>
-            The part after the #. It must name an element’s <code>id</code>, or an{" "}
-            <code>&lt;a name&gt;</code>, on the target page, so a link lands on the section it
-            promises. <code>#top</code> and text fragments always resolve.
-          </p>
-        </MonoAside>
-        <MonoAside label="The site’s path">
-          <p>
-            On a site served under a folder such as <code>/docs/</code>, a link that forgets the
-            folder works on your laptop and fails online. Ferrolink reports such a link as outside
-            base.
-          </p>
-        </MonoAside>
-        <MonoAside label="Deployment files">
-          <p>
-            Ardo’s <code>versions.json</code> and the redirect rules in <code>_redirects</code> and{" "}
-            <code>vercel.json</code>. Their destinations are links too, so they are checked like any
-            link on a page.
-          </p>
-        </MonoAside>
-      </MonoAsides>
+      <MonoCapabilityGrid items={CAPABILITIES} label="What Ferrolink checks" />
     </MonoChapter>
   );
 }
 
-export function Paths() {
+export function Workbench() {
   return (
     <MonoChapter
-      id="paths"
-      label="URL resolution"
-      bridge="Before a link can be checked, it has to lead to a file."
-      title="Where does /guide lead?"
-      photo={{ ...panel, position: "left" }}
+      id="workbench"
+      label="Workbench"
+      title="Resolved like a browser. Served like your host."
+      photo={{ ...panel, position: "right" }}
       lead={
         <>
           <p>
-            A link can work on your laptop and fail once the site is online. Under{" "}
-            <code>/docs/</code>, the link <code>/guide</code> leaves the site. A link to{" "}
-            <code>/Guide</code> may open from a local disk that ignores case and break on a host
-            that doesn’t.
+            Whether a link works depends on two things: how a browser reads the address and which
+            file the host sends back. Ferrolink follows both sets of rules, down to{" "}
+            <code>base href</code>, relative paths and letter case.
           </p>
           <p>
-            Ferrolink follows the rules GitHub Pages, Netlify, Cloudflare Pages and most static
-            servers share. A trailing slash points to the folder’s <code>index.html</code>.
-            Otherwise the exact file wins, then the name with <code>.html</code>, then a folder
-            index, and names must match exactly. Compare {spelled(paths.links.length)} links to{" "}
-            {spelled(paths.files.length)} files below.
+            Each tab holds a file from a small documentation build and the report the published
+            package gives for it.
           </p>
         </>
       }
     >
-      <PathsSpecimen />
-      <MonoCredit>
-        <Link to="/reference/cli/#how-urls-map-to-files">How addresses map to files&nbsp;→</Link>
-      </MonoCredit>
+      <CheckWorkbench />
     </MonoChapter>
   );
 }
@@ -164,26 +151,23 @@ export function Versions() {
   return (
     <MonoChapter
       id="versions"
-      label="Deployment rules"
-      bridge="Not every path belongs to the build you are about to release."
+      label="Archived versions"
       title="Keep the archive. Check the release."
-      photo={{ ...cards, position: "right" }}
+      photo={{ ...cards, position: "left" }}
       lead={
         <>
           <p>
-            A versioned documentation site keeps old versions online. Their pages still link to
-            things that have since moved, and some versions come from a different build. Check
-            everything and the report fills with issues nobody will fix.
+            A versioned documentation site keeps old releases online. Their pages link to things
+            that have since moved, and some come from a different build. Check everything and the
+            report fills with issues nobody will fix.
           </p>
           <p>
-            Two rules draw the line. <code>exclude</code> skips the links inside archived pages, yet
-            anchors are still checked when current pages link into the archive.{" "}
-            <code>assumePresent</code> accepts links to paths another deployment serves. Try both
-            below.{" "}
+            Two rules draw the line. <code>exclude</code> skips the links inside archived pages.{" "}
+            <code>assumePresent</code> accepts links to paths another deployment serves.{" "}
             {kept && (
               <>
-                One failure remains. The redirect in <code>{kept.source}</code> sends visitors to{" "}
-                <code>{kept.href}</code>, which is missing from this build.
+                With both in place, the one real mistake is left: a redirect in{" "}
+                <code>{kept.source}</code> to a page that is missing.
               </>
             )}
           </p>
@@ -191,9 +175,6 @@ export function Versions() {
       }
     >
       <VersionsSpecimen />
-      <MonoCredit>
-        <Link to="/reference/cli/#usage">Options for archived and separate versions&nbsp;→</Link>
-      </MonoCredit>
     </MonoChapter>
   );
 }
@@ -209,9 +190,8 @@ function SupportCell({ supported }: { supported: boolean }) {
 
 function AuditComparisonTable() {
   return (
-    <MonoWide>
-      <MonoCredit>✓ Supported · — Gap</MonoCredit>
-      <MonoTable className="fl-audit-comparison" caption="Ferrolink and Search Quality Kit">
+    <MonoTableViewport aria-label="Ferrolink and Search Quality Kit">
+      <table className="mono-table fl-audit-comparison">
         <thead>
           <tr>
             {auditComparison.columns.map((column) => (
@@ -237,8 +217,8 @@ function AuditComparisonTable() {
             ))}
           </tbody>
         ))}
-      </MonoTable>
-    </MonoWide>
+      </table>
+    </MonoTableViewport>
   );
 }
 
@@ -246,40 +226,39 @@ export function SearchAudit() {
   return (
     <MonoChapter
       id="audit"
-      label="Search visibility"
-      bridge="A page that every link reaches can still ask search engines to leave it out."
-      title="Should this page be indexed?"
-      photo={{ ...audit, position: "left" }}
+      label="Search audit"
+      title="Find the noindex page in your sitemap."
+      photo={{ ...audit, position: "right" }}
       lead={
         <>
           <p>
-            A sitemap lists a page for discovery. A <code>noindex</code> tag asks search engines to
-            leave it out. Both files can be valid on their own and still contradict each other, and
-            neither one shows the conflict when you read it alone.
+            A sitemap asks search engines to visit a page. A <code>noindex</code> tag asks them to
+            leave it out. Each file looks fine when you read it alone, so nobody notices that they
+            disagree.
           </p>
           <p>
-            The audit in the Rust CLI reads the sitemap, <code>robots.txt</code> and the head of
-            every built page, offline. It reports canonicals that point to missing or non-indexable
-            pages, sitemap URLs that <code>robots.txt</code> blocks for Googlebot, and sitemap
-            entries with no file in the build. Run it from a repository checkout with the public
-            URL, deployment path included. JSON reports give CI a stable code, the file and the
-            line.
+            <code>ferrolink audit</code> reads the sitemap, <code>robots.txt</code> and the head of
+            every built page together, offline. It is part of the Rust command line. JSON output
+            gives CI a stable code for each finding.
           </p>
         </>
       }
     >
-      <MonoCard title="Audit a build in CI">
-        <MonoSourceLines lines={code.audit} />
-      </MonoCard>
-      <MonoDisclosure summary="Compare Ferrolink with Search Quality Kit">
-        <AuditComparisonTable />
-      </MonoDisclosure>
-      <MonoCredit>
-        Ferrolink coverage describes the source tree.{" "}
-        <Link to="/reference/cli/#audit-a-static-build-for-search">
-          Audit CLI and comparison sources&nbsp;→
-        </Link>
-      </MonoCredit>
+      <MonoWide className="fl-stage">
+        <AuditSpecimen />
+        <div className="fl-actions">
+          <EvidenceDialog
+            action="Compare with Search Quality Kit"
+            title="Ferrolink and Search Quality Kit"
+            subtitle="✓ means supported, — marks a gap. Ferrolink’s column describes the current source tree."
+          >
+            <AuditComparisonTable />
+          </EvidenceDialog>
+          <Link to="/reference/cli/#audit-a-static-build-for-search">
+            Every audit check and its sources&nbsp;→
+          </Link>
+        </div>
+      </MonoWide>
     </MonoChapter>
   );
 }

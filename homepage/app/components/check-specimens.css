@@ -1,21 +1,58 @@
-/* The homepage's specimens. Scoped with fl-, colors from the Monografie
-   --mono-* tokens; code stands on the light sheet, never on a dark field. */
+/* The homepage's specimens on the Foundry surface. Scoped with fl-, colors from
+   the --mono-* tokens the surface sets. */
 
-.fl-toggles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  margin: 56px 0 -48px;
+/* The Foundry header leaves dark ink on its search and menu buttons and a light
+   panel under the folded links' light text. Both need the dark surface's colors
+   here until the family package sets them. */
+.fl-home .mono-header .mono-menu-button,
+.fl-home .mono-header .mono-header-actions > button {
+  color: #f2eee6;
 }
-/* Long choices wrap inside their control instead of widening a phone screen,
-   here and in the parser chart's two tasks. */
-.fl-toggles .mono-seg,
-.fl-home .mono-toggles .mono-seg {
+@media (max-width: 960px) {
+  .fl-home .mono-header .mono-menu {
+    background: #171a20;
+  }
+  .fl-home .mono-header .mono-menu nav a,
+  .fl-home .mono-header .mono-menu .mono-family {
+    border-bottom-color: rgba(255, 255, 255, 0.11);
+  }
+}
+/* The hero's Copy button breaks inside its word next to a long command. */
+.fl-home .mono-banner-pitch code + button {
+  flex: none;
+  white-space: nowrap;
+}
+/* Long choices wrap inside their control instead of widening a phone screen. */
+.fl-home .mono-seg {
   flex-wrap: wrap;
   max-width: 100%;
 }
-.fl-facing .mono-sheet {
-  min-width: 0;
+/* The chart prints "1×" where its bars start, at zero. */
+.fl-race ol + [aria-hidden] span:first-child {
+  visibility: hidden;
+}
+
+/* A stage outside the workbench: the choices, the two panes and what follows. */
+.fl-stage {
+  display: grid;
+  gap: 18px;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+.fl-tab {
+  display: grid;
+  gap: 18px;
+}
+.fl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.fl-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
 }
 .fl-repairs {
   display: flex;
@@ -34,6 +71,7 @@
   width: 18px;
   height: 18px;
   margin: 0;
+  color-scheme: dark;
   accent-color: var(--mono-oxide);
 }
 .fl-repairs input:focus-visible {
@@ -41,57 +79,83 @@
   outline-offset: 3px;
 }
 
-/* A check's issues, grouped by the file that holds them. */
-.fl-issues > div + div {
-  margin-top: 18px;
+/* Undo the chip the surface draws around inline code. */
+.fl-home .mono-source-lines code,
+.fl-home .mono-file-tree code,
+.fl-home .fl-issues code,
+.fl-home .fl-verdicts code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+
+/* A check's issues, laid out as the command line prints them. */
+.fl-report {
+  display: grid;
+  gap: 18px;
+  font: 400 13px/1.6 var(--mono-mono);
+  color: var(--mono-ink);
+}
+.fl-report p {
+  margin: 0;
 }
 .fl-source {
-  margin: 0 0 4px;
-}
-.fl-source code {
-  font: 600 13px/1.5 var(--mono-mono);
-  color: var(--mono-ink);
   overflow-wrap: anywhere;
 }
-.fl-issues ul,
-.fl-counts {
+.fl-issues {
+  display: grid;
+  gap: 8px;
   list-style: none;
-  margin: 0;
+  margin: 6px 0 0;
   padding: 0;
 }
 .fl-issues li {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--mono-hair-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2ch;
 }
-.fl-where {
-  display: block;
-  font: 400 13px/1.45 var(--mono-sans);
+.fl-line {
+  min-width: 7ch;
   color: var(--mono-ink-2);
 }
-.fl-where b {
+.fl-issues b {
+  min-width: 14ch;
+  font-weight: 600;
+  color: var(--mono-oxide);
+}
+.fl-home .fl-issues code {
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.fl-counts {
+  font: 400 13px/1.5 var(--mono-sans);
+  color: var(--mono-ink-2);
+}
+
+/* A command, what it printed and its exit code. */
+.fl-terminal pre {
+  margin: 0;
+  font: 400 13px/1.65 var(--mono-mono);
+  color: var(--mono-ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fl-terminal pre code {
+  font: inherit;
+}
+.fl-terminal b {
   font-weight: 600;
   color: var(--mono-ink);
 }
-.fl-issues li code {
-  display: block;
-  font: 400 13px/1.6 var(--mono-mono);
+.fl-exit {
+  margin: 18px 0 0;
+  font: 600 14px/1.45 var(--mono-sans);
   color: var(--mono-ink);
-  overflow-wrap: anywhere;
 }
-.fl-clear {
-  font: 400 15px/1.55 var(--mono-sans);
-  color: var(--mono-ink-2);
-  margin: 0;
-}
-.fl-sub {
-  font: 600 13px/1.3 var(--mono-sans);
-  color: var(--mono-ink-2);
-  margin: 22px 0 6px;
-}
-.fl-counts li {
-  font: 400 14px/1.5 var(--mono-sans);
-  color: var(--mono-ink-2);
-  padding: 4px 0;
+.fl-exit[data-failed] {
+  color: var(--mono-oxide);
 }
 
 /* Links as written, each with what the check said about it. */
@@ -104,63 +168,51 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 4px 16px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--mono-hair-2);
+  gap: 2px 16px;
+  padding: 5px 0;
 }
-.fl-verdicts li:first-child {
-  padding-top: 0;
-}
-.fl-verdicts code {
-  font: 400 14px/1.5 var(--mono-mono);
+.fl-home .fl-verdicts code {
+  font: 400 13px/1.5 var(--mono-mono);
   color: var(--mono-ink);
   overflow-wrap: anywhere;
 }
 .fl-verdicts span {
   font: 600 13px/1.5 var(--mono-sans);
-  color: var(--mono-ink);
+  color: var(--mono-oxide);
 }
 .fl-verdicts li[data-found] span {
   font-weight: 400;
-  color: var(--mono-ink-3);
+  color: var(--mono-ink-2);
 }
 
-.fl-details {
-  margin-top: 18px;
-  font: 400 14px/1.5 var(--mono-sans);
+/* Inside the dialogs. */
+.fl-dialog {
+  display: contents;
 }
-.fl-details summary {
-  cursor: pointer;
-  color: var(--mono-oxide);
-  width: max-content;
-  max-width: 100%;
+/* A long subtitle must not squeeze the button into a column of letters. */
+.fl-dialog button[aria-label^="Close"] {
+  flex: none;
 }
-.fl-details .mono-facing {
+/* On phones the package turns a table into its own scroller, which the keyboard
+   cannot reach. The region around it is focusable, so let that one scroll. */
+.fl-dialog .mono-table {
+  display: table;
+  margin-top: 0;
+}
+.fl-file + .fl-file {
   margin-top: 24px;
 }
-/* Two sheets stacked in one column of a facing: the package draws only its
-   direct sheets, so these get their own paper and ring. */
-.fl-stack {
-  display: grid;
-  align-content: start;
-  gap: 24px;
-  min-width: 0;
+.fl-file h4 {
+  margin: 0 0 8px;
+  font: 600 14px/1.3 var(--mono-mono);
+  color: var(--mono-ink);
 }
-.fl-stack > .mono-sheet {
-  background: var(--mono-sheet);
-  box-shadow: var(--mono-sheet-ring);
+.fl-prose p {
+  margin: 0 0 14px;
+  max-width: 68ch;
+  font: 400 15px/1.6 var(--mono-sans);
+  color: var(--mono-ink-2);
 }
-
-@media (max-width: 960px) {
-  /* Match the package's 16px between stacked sheets. */
-  .fl-stack {
-    gap: 16px;
-  }
-}
-
-@media (max-width: 640px) {
-  /* The package sets facing pages 48px apart here; keep 16px under the toggles. */
-  .fl-toggles {
-    margin: 40px 0 -32px;
-  }
+.fl-prose p:last-child {
+  margin-bottom: 0;
 }

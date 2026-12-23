@@ -1,12 +1,14 @@
 import { type ReactNode, useState } from "ardo/react";
 import {
-  MonoBarChart,
-  type MonoBarRow,
+  MonoRaceChart,
+  type MonoRaceRow,
   MonoSegmented,
-  MonoTableView,
+  MonoTableViewport,
 } from "ferramenta-family/monografie";
 
+import { EvidenceDialog } from "./evidence-dialog";
 import { samples } from "./home-data";
+import "./check-specimens.css";
 
 /* Time for the same work, relative to Ferrolink's Ferroni scanner, from the
    published tables in docs/parsers.md via app/data/home-samples.json. */
@@ -16,24 +18,22 @@ type TaskId = "check" | "scan";
 const isTask = (value: string): value is TaskId => value === "check" || value === "scan";
 
 /** The task in words, in the order of the toggles. */
-const TASKS: Record<TaskId, { label: string; phrase: string; own: string }> = {
+const TASKS: Record<TaskId, { label: string; phrase: string }> = {
   scan: {
     label: "Read every page, one thread",
     phrase: "reading every page on one thread",
-    own: "Ferrolink’s scanner, regular expressions",
   },
   check: {
     label: "The whole check, all cores",
     phrase: `the whole check on ${String(speed.measured.threads)} threads`,
-    own: "Ferrolink’s scanner, regular expressions",
   },
 };
 const ORDER: TaskId[] = ["scan", "check"];
 /** What each tokenizer is, from the table in docs/parsers.md. */
 const SUBS: Record<string, string> = {
-  html5gum: "a complete HTML tokenizer",
-  lol_html: "Cloudflare’s streaming rewriter",
-  html5ever: "the tokenizer of Servo’s browser engine",
+  html5gum: "WHATWG tokenizer",
+  lol_html: "HTML rewriter",
+  html5ever: "Servo’s tokenizer",
 };
 
 function task(id: TaskId) {
@@ -44,53 +44,23 @@ function task(id: TaskId) {
 
 const time = (value: number) => `${value.toLocaleString("en-US", { maximumFractionDigits: 1 })} ms`;
 
-/** A round end for the scale, past the slowest bar, with ticks at its middle and end. */
-function scaleFor(id: TaskId) {
-  const slowest = Math.max(...task(id).rows.map((row) => row.ratio));
-  const scale = [2, 3, 4, 5, 6, 8, 10].find((step) => step >= slowest) ?? 20;
-  const ticks = [...new Set([1, scale / 2, scale])].filter((tick) => tick >= 1);
-  return { scale, ticks };
-}
-
-function rowsFor(id: TaskId): MonoBarRow[] {
+function rowsFor(id: TaskId): MonoRaceRow[] {
+  const { ferroni, rows } = task(id);
   return [
-    { id: "ferroni", label: "Ferroni", sub: TASKS[id].own, value: 1, own: true },
-    ...task(id).rows.map((row) => ({
+    { id: "ferroni", label: "Ferrolink", sub: `Ferroni · ${time(ferroni)}`, value: 1, own: true },
+    ...rows.map((row) => ({
       id: row.id,
       label: row.id,
-      sub: SUBS[row.id] ?? "",
+      sub: `${SUBS[row.id] ?? ""} · ${time(row.value)}`,
       value: row.ratio,
     })),
   ];
 }
 
-function describeFor(id: TaskId) {
-  const { ferroni, rows } = task(id);
-  return function describe(row: MonoBarRow, cut: boolean) {
-    if (row.own === true) {
-      return (
-        <>
-          <b>Ferroni</b>, the scanner Ferrolink ships, is the baseline: 1× for {TASKS[id].phrase},{" "}
-          {time(ferroni)}.
-        </>
-      );
-    }
-    const measured = rows.find((entry) => entry.id === row.id);
-    const relation = row.value < 1 ? "of the time Ferroni took" : "as long as Ferroni";
-    return (
-      <>
-        <b>{row.label}</b> needed {row.value.toFixed(2)}× {relation} for {TASKS[id].phrase}
-        {measured ? `, ${time(measured.value)}` : ""}
-        {cut ? "; its bar runs past the end of the scale." : "."}
-      </>
-    );
-  };
-}
-
 /** Every figure of the chart as a table, with the measured times. */
 function Figures() {
   return (
-    <MonoTableView>
+    <MonoTableViewport aria-label="Every figure">
       <table className="mono-table">
         <thead>
           <tr>
@@ -107,65 +77,63 @@ function Figures() {
         <tbody>
           {ORDER.flatMap((id) => {
             const { ferroni, rows } = task(id);
-            return [
-              <tr key={`${id}-ferroni`}>
+            return [{ id: "Ferroni", value: ferroni, ratio: 1 }, ...rows].map((row) => (
+              <tr key={`${id}-${row.id}`}>
                 <td>{TASKS[id].label}</td>
-                <td>Ferroni</td>
-                <td className="mono-num">{time(ferroni)}</td>
-                <td className="mono-num">1×</td>
-              </tr>,
-              ...rows.map((row) => (
-                <tr key={`${id}-${row.id}`}>
-                  <td>{TASKS[id].label}</td>
-                  <td>{row.id}</td>
-                  <td className="mono-num">{time(row.value)}</td>
-                  <td className="mono-num">{row.ratio.toFixed(2)}×</td>
-                </tr>
-              )),
-            ];
+                <td>{row.id}</td>
+                <td className="mono-num">{time(row.value)}</td>
+                <td className="mono-num">{row.ratio.toFixed(2)}×</td>
+              </tr>
+            ));
           })}
         </tbody>
       </table>
-    </MonoTableView>
+    </MonoTableViewport>
   );
 }
 
 export type ParserComparisonProps = {
-  /** Text and links under the scale. */
-  after: ReactNode;
-  /** The measuring conditions beside the chart. */
+  /** The measuring conditions, shown in their own dialog. */
   conditions: ReactNode;
+  /** The way to the full report. */
+  report: ReactNode;
 };
 
-export function ParserComparison({ after, conditions }: ParserComparisonProps) {
+export function ParserComparison({ conditions, report }: ParserComparisonProps) {
   const [id, setId] = useState<TaskId>("scan");
-  const { scale, ticks } = scaleFor(id);
   return (
-    <MonoBarChart
-      label={`Time for ${TASKS[id].phrase}, relative to Ferroni`}
-      title="Time for the same pages"
-      description="Ferroni = 1×, the line through every row. A bar past it took longer, a shorter bar less time."
-      toggles={
-        <MonoSegmented
-          label="Task"
-          value={id}
-          options={ORDER.map((value) => ({ value, label: TASKS[value].label }))}
-          onChange={(value) => {
-            if (isTask(value)) setId(value);
-          }}
-        />
-      }
-      rows={rowsFor(id)}
-      scale={scale}
-      ticks={ticks}
-      describe={describeFor(id)}
-      after={
-        <>
-          {after}
-          <Figures />
-        </>
-      }
-      conditions={conditions}
-    />
+    <div className="fl-race">
+      <MonoRaceChart
+        title="Four ways to read the same pages"
+        description="Ferrolink’s scanner is 1×, and a shorter bar took less time. Each scanner ran inside Ferrolink and fed the same check."
+        ariaLabel={`Time for ${TASKS[id].phrase}, relative to Ferrolink’s scanner`}
+        rows={rowsFor(id)}
+        controls={
+          <MonoSegmented
+            label="Task"
+            value={id}
+            options={ORDER.map((value) => ({ value, label: TASKS[value].label }))}
+            onChange={(value) => {
+              if (isTask(value)) setId(value);
+            }}
+          />
+        }
+        actions={
+          <>
+            <EvidenceDialog
+              action="Every figure"
+              title="Every figure"
+              subtitle="Measured times and their ratio to Ferrolink’s scanner."
+            >
+              <Figures />
+            </EvidenceDialog>
+            <EvidenceDialog action="How it was measured" title="How this was measured">
+              {conditions}
+            </EvidenceDialog>
+          </>
+        }
+        reportLink={report}
+      />
+    </div>
   );
 }

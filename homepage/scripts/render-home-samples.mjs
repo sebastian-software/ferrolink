@@ -3,18 +3,22 @@ import { check as runCheck } from "ferrolink";
 /**
  * Writes app/data/home-samples.json, everything the homepage shows:
  *
- * - the three check specimens, real output of the published ferrolink npm
- *   package at the exact version pinned in homepage/package.json, run on small
- *   builds this script writes to a temporary directory;
+ * - the check specimens, real output of the published ferrolink npm package at
+ *   the exact version pinned in homepage/package.json, run on small builds this
+ *   script writes to a temporary directory;
+ * - the CI gate and the search audit, real output and exit codes of the command
+ *   line in this repository, which the npm package does not include;
  * - the parser comparison, read from the published tables in docs/parsers.md.
  *
  * `pnpm sample:write` writes the file, `pnpm sample:check` fails when it no
  * longer matches. Nobody edits the file by hand.
  */
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { format } from "oxfmt";
 
 const checkOnly = process.argv.includes("--check");
@@ -40,14 +44,22 @@ if (!checkOnly && pinned !== release) {
   );
 }
 
-/** Writes a small build, checks it with the published package and removes it again. */
-async function checkBuild(files, options) {
+/** Writes a small build to a temporary directory, hands it over and removes it again. */
+async function withBuild(files, action) {
   const root = await mkdtemp(join(tmpdir(), "ferrolink-homepage-"));
   try {
     for (const [path, text] of Object.entries(files)) {
       await mkdir(join(root, dirname(path)), { recursive: true });
       await writeFile(join(root, path), text);
     }
+    return await action(root);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+}
+/** Checks a small build with the published package. */
+async function checkBuild(files, options) {
+  return withBuild(files, async (root) => {
     const { summary, issues } = await runCheck({ root, threads: 1, ...options });
     return {
       summary,
@@ -60,9 +72,23 @@ async function checkBuild(files, options) {
         kind,
       })),
     };
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
+  });
+}
+/** Runs this repository's command line on a small build: what it printed and its exit code. */
+async function runCommand(files, command, options) {
+  return withBuild(files, (root) => {
+    const manifest = fileURLToPath(repository("Cargo.toml"));
+    const run = spawnSync(
+      "cargo",
+      ["run", "--quiet", "--locked", "--manifest-path", manifest, "--", command, root, ...options],
+      { encoding: "utf8" },
+    );
+    if (run.error) throw run.error;
+    // The run time differs from run to run, so the specimen leaves it out.
+    const output = run.stdout.trimEnd().replace(/ · \d+ ms$/, "");
+    assert(output, `ferrolink ${command} printed nothing: ${run.stderr}`);
+    return { output: output.split("\n"), exitCode: run.status };
+  });
 }
 const kinds = (result) => result.issues.map(({ kind }) => kind);
 const page = (title, lines) => `<!doctype html>\n<title>${title}</title>\n${lines.join("\n")}\n`;
@@ -196,7 +222,204 @@ assert.deepEqual(
   "Only the redirect to a missing page should be left.",
 );
 
-// 4. The parser comparison, from the published tables in docs/parsers.md.
+// 4. The workbench: one built file per case, and what the check says about it.
+/** Checks each case's file in the same build. `expected` pairs a line with its issue kind. */
+async function cases(shared, path, entries) {
+  const results = [];
+  for (const { id, label, text, extra = {}, expected } of entries) {
+    const result = await checkBuild(
+      { ...shared, ...extra, [path]: text },
+      { siteUrl: exampleSite },
+    );
+    assert.deepEqual(
+      result.issues.map(({ line, kind }) => [line, kind]),
+      expected,
+      `The ${id} case reports other issues.`,
+    );
+    results.push({ id, label, path, text, ...result });
+  }
+  return results;
+}
+const document = (title, head, body) =>
+  [
+    "<!doctype html>",
+    '<html lang="en">',
+    `<title>${title}</title>`,
+    ...head,
+    ...body,
+    "</html>",
+    "",
+  ].join("\n");
+
+// A heading was renamed from "Exit code" to "Exit codes" on the page the guide links to.
+const referencePage = document(
+  "Command line",
+  [],
+  [
+    '<h1 id="command-line">Command line</h1>',
+    '<h2 id="options">Options</h2>',
+    '<h2 id="exit-codes">Exit codes</h2>',
+  ],
+);
+const ciPage = (fragment) =>
+  document(
+    "Continuous integration",
+    [],
+    [
+      '<h1 id="ci">Continuous integration</h1>',
+      "<p>The job stops when a link is broken. See",
+      `  <a href="/docs/reference/cli/#${fragment}">exit codes</a>`,
+      '  and <a href="../../reference/cli/#options">options</a>.</p>',
+      '<p>To speed it up, <a href="#caching">cache the build</a>.</p>',
+      '<h2 id="caching">Caching</h2>',
+      '<p><a href="#top">Back to top</a></p>',
+    ],
+  );
+const anchors = await cases({ "reference/cli/index.html": referencePage }, "guide/ci/index.html", [
+  {
+    id: "renamed",
+    label: "After the rename",
+    text: ciPage("exit-code"),
+    expected: [[6, "missing_anchor"]],
+  },
+  { id: "updated", label: "Link updated", text: ciPage("exit-codes"), expected: [] },
+]);
+
+// A release page with a comment and a script that a browser would not follow either.
+const releasePage = document(
+  "Release 2.0",
+  [
+    '<link rel="stylesheet" href="/docs/assets/docs.css">',
+    '<meta property="og:image" content="https://example.org/docs/social/release-2.png">',
+  ],
+  [
+    '<!-- <img src="/docs/images/draft.webp"> -->',
+    '<img src="/docs/images/editor-960.webp" alt="The new editor"',
+    '  srcset="/docs/images/editor-960.webp 960w,',
+    '          /docs/images/editor-1920.webp 1920w">',
+    '<video src="/docs/video/tour.mp4" poster="/docs/video/tour.webp"></video>',
+    '<script>const next = "/docs/images/draft.webp"</script>',
+  ],
+);
+const assetFiles = {
+  "assets/docs.css": "body { margin: 0 }\n",
+  "images/editor-960.webp": "",
+  "video/tour.mp4": "",
+};
+const assets = await cases(assetFiles, "releases/2.0/index.html", [
+  {
+    id: "missing",
+    label: "Three files missing",
+    text: releasePage,
+    expected: [
+      [5, "broken_link"],
+      [7, "broken_link"],
+      [10, "broken_link"],
+    ],
+  },
+  {
+    id: "complete",
+    label: "Files added",
+    text: releasePage,
+    extra: {
+      "social/release-2.png": "",
+      "images/editor-1920.webp": "",
+      "video/tour.webp": "",
+    },
+    expected: [],
+  },
+]);
+
+// The two redirect formats, each with one destination that no longer exists.
+const routedSite = {
+  "index.html": document("Home", [], ["<h1>Home</h1>"]),
+  "guide/index.html": document("Guide", [], ["<h1>Guide</h1>"]),
+  "guide/install/index.html": document("Install", [], ["<h1>Install</h1>"]),
+};
+const redirects = [
+  ...(await cases(routedSite, "_redirects", [
+    {
+      id: "netlify",
+      label: "_redirects",
+      text: [
+        "# Netlify and Cloudflare Pages",
+        "/docs/start      /docs/guide/          301",
+        "/docs/setup      /docs/guide/setup/    301",
+        "/docs/v1/*       /docs/guide/:splat    301",
+        "/docs/community  https://example.net/  302",
+        "",
+      ].join("\n"),
+      expected: [[3, "broken_link"]],
+    },
+  ])),
+  ...(await cases(routedSite, "vercel.json", [
+    {
+      id: "vercel",
+      label: "vercel.json",
+      text: `${JSON.stringify(
+        {
+          redirects: [
+            { source: "/docs/start", destination: "/docs/guide/" },
+            { source: "/docs/setup", destination: "/docs/guide/setup/" },
+          ],
+          rewrites: [{ source: "/docs/v1/:path*", destination: "/docs/guide/:path*" }],
+        },
+        null,
+        2,
+      )}\n`,
+      expected: [[9, "broken_link"]],
+    },
+  ])),
+];
+
+// 5. The CI gate: the same build before and after the fix, through the command line.
+const gateOptions = ["--site-url", exampleSite];
+const gate = [];
+for (const [id, label, exitCode] of [
+  ["before", "Three broken references", 1],
+  ["after", "All references resolve", 0],
+]) {
+  const state = example.states.find((entry) => entry.id === id);
+  assert(state);
+  const run = await runCommand({ ...exampleFiles, "index.html": state.page }, "check", gateOptions);
+  assert.equal(run.exitCode, exitCode, `The ${id} build exits with another code.`);
+  gate.push({ id, label, ...run });
+}
+
+// 6. The search audit: a sitemap that contradicts a page and the crawl rules.
+const auditSite = "https://example.org/";
+const auditPage = (title, path, head = []) =>
+  document(
+    title,
+    [...head, `<link rel="canonical" href="${auditSite}${path}">`],
+    [`<h1>${title}</h1>`],
+  );
+const auditFiles = {
+  "index.html": auditPage("Home", ""),
+  "guide/index.html": auditPage("Guide", "guide/"),
+  "beta/index.html": auditPage("Beta", "beta/", ['<meta name="robots" content="noindex">']),
+  "internal/api/index.html": auditPage("Internal API", "internal/api/"),
+  "sitemap.xml": [
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...["", "guide/", "beta/", "internal/api/", "pricing/"].map(
+      (path) => `  <url><loc>${auditSite}${path}</loc></url>`,
+    ),
+    "</urlset>",
+    "",
+  ].join("\n"),
+  "robots.txt": `User-agent: *\nDisallow: /internal/\n\nSitemap: ${auditSite}sitemap.xml\n`,
+};
+const auditRun = await runCommand(auditFiles, "audit", ["--site-url", auditSite]);
+assert.equal(auditRun.exitCode, 1);
+const audit = {
+  siteUrl: auditSite,
+  sitemap: auditFiles["sitemap.xml"],
+  robots: auditFiles["robots.txt"],
+  page: auditFiles["beta/index.html"],
+  ...auditRun,
+};
+
+// 7. The parser comparison, from the published tables in docs/parsers.md.
 const parsers = normalized(await readFile(repository("docs/parsers.md"), "utf8"));
 /** A Markdown table under a heading, as rows of plain cells. */
 function table(heading) {
@@ -246,7 +469,18 @@ const revision = /commit `([0-9a-f]{7,})`/.exec(workload)?.[1];
 const ferroni = /on Ferroni (\d+\.\d+\.\d+)\./.exec(parsers)?.[1];
 const threads = /\(hyperfine, \d+\s+runs, (\d+) threads/.exec(parsers)?.[1];
 assert(build && machine && measuredWith && revision && ferroni && threads);
+const phase = (name) => {
+  const time = name.exec(parsers)?.[1];
+  assert(time, `docs/parsers.md no longer gives ${String(name)}.`);
+  return Number(time);
+};
 const speed = {
+  /* Where the whole check spends its time on all cores, in milliseconds. */
+  phases: {
+    walk: phase(/the walk ([\d.]+) ms/),
+    scan: phase(/the scan phase takes ([\d.]+) ms with Ferroni/),
+    check: phase(/the\s+checks ([\d.]+) ms/),
+  },
   measured: {
     date: build[1],
     pages: Number(build[2].replaceAll(",", "")),
@@ -272,6 +506,9 @@ const samples = {
   example,
   paths,
   versions,
+  workbench: { anchors, assets, redirects },
+  gate,
+  audit,
   speed,
 };
 const formatted = await format("home-samples.json", JSON.stringify(samples));
@@ -282,7 +519,9 @@ if (checkOnly) {
     formatted.code,
     "The homepage samples changed. Run pnpm sample:write and commit the result.",
   );
-  console.log(`The homepage samples match ferrolink ${pinned} and docs/parsers.md.`);
+  console.log(
+    `The homepage samples match ferrolink ${pinned}, the command line and docs/parsers.md.`,
+  );
 } else {
   await writeFile(destination, formatted.code);
   console.log(`Wrote app/data/home-samples.json with ferrolink ${pinned}.`);

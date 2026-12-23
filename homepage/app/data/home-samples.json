@@ -380,7 +380,204 @@
       }
     ]
   },
+  "workbench": {
+    "anchors": [
+      {
+        "id": "renamed",
+        "label": "After the rename",
+        "path": "guide/ci/index.html",
+        "text": "<!doctype html>\n<html lang=\"en\">\n<title>Continuous integration</title>\n<h1 id=\"ci\">Continuous integration</h1>\n<p>The job stops when a link is broken. See\n  <a href=\"/docs/reference/cli/#exit-code\">exit codes</a>\n  and <a href=\"../../reference/cli/#options\">options</a>.</p>\n<p>To speed it up, <a href=\"#caching\">cache the build</a>.</p>\n<h2 id=\"caching\">Caching</h2>\n<p><a href=\"#top\">Back to top</a></p>\n</html>\n",
+        "summary": {
+          "pages": 2,
+          "checkedPages": 2,
+          "files": 2,
+          "internalLinks": 4,
+          "externalLinks": 0,
+          "skippedLinks": 0,
+          "issues": 1,
+          "basePath": "/docs/"
+        },
+        "issues": [
+          {
+            "source": "guide/ci/index.html",
+            "line": 6,
+            "origin": "a[href]",
+            "href": "/docs/reference/cli/#exit-code",
+            "target": "/docs/reference/cli/#exit-code",
+            "kind": "missing_anchor"
+          }
+        ]
+      },
+      {
+        "id": "updated",
+        "label": "Link updated",
+        "path": "guide/ci/index.html",
+        "text": "<!doctype html>\n<html lang=\"en\">\n<title>Continuous integration</title>\n<h1 id=\"ci\">Continuous integration</h1>\n<p>The job stops when a link is broken. See\n  <a href=\"/docs/reference/cli/#exit-codes\">exit codes</a>\n  and <a href=\"../../reference/cli/#options\">options</a>.</p>\n<p>To speed it up, <a href=\"#caching\">cache the build</a>.</p>\n<h2 id=\"caching\">Caching</h2>\n<p><a href=\"#top\">Back to top</a></p>\n</html>\n",
+        "summary": {
+          "pages": 2,
+          "checkedPages": 2,
+          "files": 2,
+          "internalLinks": 4,
+          "externalLinks": 0,
+          "skippedLinks": 0,
+          "issues": 0,
+          "basePath": "/docs/"
+        },
+        "issues": []
+      }
+    ],
+    "assets": [
+      {
+        "id": "missing",
+        "label": "Three files missing",
+        "path": "releases/2.0/index.html",
+        "text": "<!doctype html>\n<html lang=\"en\">\n<title>Release 2.0</title>\n<link rel=\"stylesheet\" href=\"/docs/assets/docs.css\">\n<meta property=\"og:image\" content=\"https://example.org/docs/social/release-2.png\">\n<!-- <img src=\"/docs/images/draft.webp\"> -->\n<img src=\"/docs/images/editor-960.webp\" alt=\"The new editor\"\n  srcset=\"/docs/images/editor-960.webp 960w,\n          /docs/images/editor-1920.webp 1920w\">\n<video src=\"/docs/video/tour.mp4\" poster=\"/docs/video/tour.webp\"></video>\n<script>const next = \"/docs/images/draft.webp\"</script>\n</html>\n",
+        "summary": {
+          "pages": 1,
+          "checkedPages": 1,
+          "files": 4,
+          "internalLinks": 7,
+          "externalLinks": 0,
+          "skippedLinks": 0,
+          "issues": 3,
+          "basePath": "/docs/"
+        },
+        "issues": [
+          {
+            "source": "releases/2.0/index.html",
+            "line": 5,
+            "origin": "meta[og:image]",
+            "href": "https://example.org/docs/social/release-2.png",
+            "target": "/docs/social/release-2.png",
+            "kind": "broken_link"
+          },
+          {
+            "source": "releases/2.0/index.html",
+            "line": 7,
+            "origin": "img[srcset]",
+            "href": "/docs/images/editor-1920.webp",
+            "target": "/docs/images/editor-1920.webp",
+            "kind": "broken_link"
+          },
+          {
+            "source": "releases/2.0/index.html",
+            "line": 10,
+            "origin": "video[poster]",
+            "href": "/docs/video/tour.webp",
+            "target": "/docs/video/tour.webp",
+            "kind": "broken_link"
+          }
+        ]
+      },
+      {
+        "id": "complete",
+        "label": "Files added",
+        "path": "releases/2.0/index.html",
+        "text": "<!doctype html>\n<html lang=\"en\">\n<title>Release 2.0</title>\n<link rel=\"stylesheet\" href=\"/docs/assets/docs.css\">\n<meta property=\"og:image\" content=\"https://example.org/docs/social/release-2.png\">\n<!-- <img src=\"/docs/images/draft.webp\"> -->\n<img src=\"/docs/images/editor-960.webp\" alt=\"The new editor\"\n  srcset=\"/docs/images/editor-960.webp 960w,\n          /docs/images/editor-1920.webp 1920w\">\n<video src=\"/docs/video/tour.mp4\" poster=\"/docs/video/tour.webp\"></video>\n<script>const next = \"/docs/images/draft.webp\"</script>\n</html>\n",
+        "summary": {
+          "pages": 1,
+          "checkedPages": 1,
+          "files": 7,
+          "internalLinks": 7,
+          "externalLinks": 0,
+          "skippedLinks": 0,
+          "issues": 0,
+          "basePath": "/docs/"
+        },
+        "issues": []
+      }
+    ],
+    "redirects": [
+      {
+        "id": "netlify",
+        "label": "_redirects",
+        "path": "_redirects",
+        "text": "# Netlify and Cloudflare Pages\n/docs/start      /docs/guide/          301\n/docs/setup      /docs/guide/setup/    301\n/docs/v1/*       /docs/guide/:splat    301\n/docs/community  https://example.net/  302\n",
+        "summary": {
+          "pages": 3,
+          "checkedPages": 3,
+          "files": 4,
+          "internalLinks": 2,
+          "externalLinks": 0,
+          "skippedLinks": 0,
+          "issues": 1,
+          "basePath": "/docs/"
+        },
+        "issues": [
+          {
+            "source": "_redirects",
+            "line": 3,
+            "origin": "_redirects",
+            "href": "/docs/guide/setup/",
+            "target": "/docs/guide/setup/",
+            "kind": "broken_link"
+          }
+        ]
+      },
+      {
+        "id": "vercel",
+        "label": "vercel.json",
+        "path": "vercel.json",
+        "text": "{\n  \"redirects\": [\n    {\n      \"source\": \"/docs/start\",\n      \"destination\": \"/docs/guide/\"\n    },\n    {\n      \"source\": \"/docs/setup\",\n      \"destination\": \"/docs/guide/setup/\"\n    }\n  ],\n  \"rewrites\": [\n    {\n      \"source\": \"/docs/v1/:path*\",\n      \"destination\": \"/docs/guide/:path*\"\n    }\n  ]\n}\n",
+        "summary": {
+          "pages": 3,
+          "checkedPages": 3,
+          "files": 4,
+          "internalLinks": 2,
+          "externalLinks": 0,
+          "skippedLinks": 0,
+          "issues": 1,
+          "basePath": "/docs/"
+        },
+        "issues": [
+          {
+            "source": "vercel.json",
+            "line": 9,
+            "origin": "vercel.json[destination]",
+            "href": "/docs/guide/setup/",
+            "target": "/docs/guide/setup/",
+            "kind": "broken_link"
+          }
+        ]
+      }
+    ]
+  },
+  "gate": [
+    {
+      "id": "before",
+      "label": "Three broken references",
+      "output": [
+        "index.html",
+        "  line 3     missing anchor  /docs/guide/setup#installation",
+        "  line 4     broken link     /docs/assets/preview.svg",
+        "  line 5     outside base    /guide/setup",
+        "",
+        "3 issues in 1 files · 2 pages · 3 internal links checked · 1 external not checked"
+      ],
+      "exitCode": 1
+    },
+    {
+      "id": "after",
+      "label": "All references resolve",
+      "output": ["No issues · 2 pages · 3 internal links checked · 1 external not checked"],
+      "exitCode": 0
+    }
+  ],
+  "audit": {
+    "siteUrl": "https://example.org/",
+    "sitemap": "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>https://example.org/</loc></url>\n  <url><loc>https://example.org/guide/</loc></url>\n  <url><loc>https://example.org/beta/</loc></url>\n  <url><loc>https://example.org/internal/api/</loc></url>\n  <url><loc>https://example.org/pricing/</loc></url>\n</urlset>\n",
+    "robots": "User-agent: *\nDisallow: /internal/\n\nSitemap: https://example.org/sitemap.xml\n",
+    "page": "<!doctype html>\n<html lang=\"en\">\n<title>Beta</title>\n<meta name=\"robots\" content=\"noindex\">\n<link rel=\"canonical\" href=\"https://example.org/beta/\">\n<h1>Beta</h1>\n</html>\n",
+    "output": [
+      "robots.txt:2 · Googlebot is blocked from this URL, which is listed at sitemap.xml:5. (https://example.org/internal/api/)",
+      "sitemap.xml:4 · Sitemap URL serves beta/index.html, which is marked noindex. (https://example.org/beta/)",
+      "sitemap.xml:6 · Sitemap URL does not resolve to a file in the build. (https://example.org/pricing/)",
+      "3 findings · 4 HTML pages · 1 sitemap files"
+    ],
+    "exitCode": 1
+  },
   "speed": {
+    "phases": { "walk": 9, "scan": 7.5, "check": 2 },
     "measured": {
       "date": "2026-10-22",
       "pages": 335,

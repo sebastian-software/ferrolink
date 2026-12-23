@@ -340,11 +340,11 @@ pnpm test
 
 ## Website development
 
-The Ardo site in `homepage/` uses the shared Ferramenta theme: the Monografie
-page system on the homepage and its reading layout on documentation
-pages. The CLI reference, Node reference, parser decision and changelog are
-generated from their canonical repository documents. Edit those sources, not
-the generated routes.
+The Ardo site in `homepage/` uses the shared Ferramenta theme: the dark
+Foundry Edition on the homepage and the light Monografie reading layout on
+documentation pages. The CLI reference, Node reference, parser decision and
+changelog are generated from their canonical repository documents. Edit
+those sources, not the generated routes.
 
 ```bash
 cd homepage
@@ -353,13 +353,14 @@ pnpm dev
 pnpm verify
 ```
 
-Every specimen on the homepage is real output of the published npm package at
-the version pinned in `homepage/package.json`; the parser chart reads the
-tables in `docs/parsers.md`. `pnpm sample:write` regenerates
-`app/data/home-samples.json`, and `pnpm verify` fails when it is stale, then
-runs the source checks, the production build and browser checks at eight
-widths. The built site is also checked by Ferrolink itself. GitHub Actions
-deploys `main` to GitHub Pages.
+The check specimens on the homepage are real output of the published npm
+package at the version pinned in `homepage/package.json`. The deployment
+gate and the search audit show the command line of this source tree, and the
+parser chart reads the tables in `docs/parsers.md`. `pnpm sample:write`
+needs Cargo and regenerates `app/data/home-samples.json`, and `pnpm verify`
+fails when it is stale, then runs the source checks, the production build
+and browser checks at eight widths. The built site is also checked by
+Ferrolink itself. GitHub Actions deploys `main` to GitHub Pages.
 
 ## Maintaining this README
 
