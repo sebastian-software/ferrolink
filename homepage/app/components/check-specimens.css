@@ -1,35 +1,10 @@
 /* The homepage's specimens on the Foundry surface. Scoped with fl-, colors from
    the --mono-* tokens the surface sets. */
 
-/* The Foundry header leaves dark ink on its search and menu buttons and a light
-   panel under the folded links' light text. Both need the dark surface's colors
-   here until the family package sets them. */
-.fl-home .mono-header .mono-menu-button,
-.fl-home .mono-header .mono-header-actions > button {
-  color: #f2eee6;
-}
-@media (max-width: 960px) {
-  .fl-home .mono-header .mono-menu {
-    background: #171a20;
-  }
-  .fl-home .mono-header .mono-menu nav a,
-  .fl-home .mono-header .mono-menu .mono-family {
-    border-bottom-color: rgba(255, 255, 255, 0.11);
-  }
-}
-/* The hero's Copy button breaks inside its word next to a long command. */
-.fl-home .mono-banner-pitch code + button {
-  flex: none;
-  white-space: nowrap;
-}
 /* Long choices wrap inside their control instead of widening a phone screen. */
 .fl-home .mono-seg {
   flex-wrap: wrap;
   max-width: 100%;
-}
-/* The chart prints "1×" where its bars start, at zero. */
-.fl-race ol + [aria-hidden] span:first-child {
-  visibility: hidden;
 }
 
 /* A stage outside the workbench: the choices, the two panes and what follows. */
@@ -188,16 +163,6 @@
 /* Inside the dialogs. */
 .fl-dialog {
   display: contents;
-}
-/* A long subtitle must not squeeze the button into a column of letters. */
-.fl-dialog button[aria-label^="Close"] {
-  flex: none;
-}
-/* On phones the package turns a table into its own scroller, which the keyboard
-   cannot reach. The region around it is focusable, so let that one scroll. */
-.fl-dialog .mono-table {
-  display: table;
-  margin-top: 0;
 }
 .fl-file + .fl-file {
   margin-top: 24px;

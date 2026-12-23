@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useRef, useState } from "ardo/react";
+import { type ReactNode, useCallback, useState } from "ardo/react";
 import { monoGhostButton, MonoModal } from "ferramenta-family/monografie";
 
 type EvidenceDialogProps = {
@@ -12,15 +12,12 @@ type EvidenceDialogProps = {
 /** Full evidence one click away. It stays mounted, so the static page contains it. */
 export function EvidenceDialog({ action, title, subtitle, children }: EvidenceDialogProps) {
   const [open, setOpen] = useState(false);
-  const openerRef = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => {
     setOpen(false);
-    openerRef.current?.focus();
   }, []);
   return (
     <div className="fl-dialog">
       <button
-        ref={openerRef}
         type="button"
         className={monoGhostButton}
         aria-haspopup="dialog"
@@ -30,11 +27,13 @@ export function EvidenceDialog({ action, title, subtitle, children }: EvidenceDi
       >
         {action}
       </button>
-      <MonoModal open={open} title={title} subtitle={subtitle} onClose={close}>
-        {/* The dialog body scrolls, and a focusable child lets the keyboard scroll it. */}
-        <div role="group" aria-label={title} tabIndex={0}>
-          {children}
-        </div>
+      <MonoModal
+        open={open}
+        title={title}
+        {...(subtitle !== undefined && { subtitle })}
+        onClose={close}
+      >
+        {children}
       </MonoModal>
     </div>
   );
